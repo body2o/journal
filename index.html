@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Body's Trades</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,&lt;svg xmlns=&#39;http://www.w3.org/2000/svg&#39; viewBox=&#39;0 0 100 100&#39;&gt;&lt;text y=&#39;.9em&#39; font-size=&#39;90&#39;&gt;%F0%9F%93%8A&lt;/text&gt;&lt;/svg&gt;">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="vendor/supabase-2.45.4.js"></script>
+
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/journal.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/daily-log.css">
+<link rel="stylesheet" href="css/calendar.css">
+<link rel="stylesheet" href="css/chart-lightbox.css">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/tags.css">
+<link rel="stylesheet" href="css/examples.css">
+<link rel="stylesheet" href="css/polish.css">
+</head>
+<body style="">
+
+<aside class="sidebar" id="sidebar">
+  <div class="logo"><div class="logo-text" data-text="Body&#39;sTrades">Body's<span>Trades</span></div></div>
+
+  <nav>
+    <div class="nav-section">MAIN</div>
+    <div class="nav-item active" id="nav-dashboard" role="button" tabindex="0" onclick="showPage(&#39;dashboard&#39;)"><span class="icon">🏠</span> Dashboard</div>
+    <div class="nav-item" id="nav-dailylog" role="button" tabindex="0" onclick="showPage(&#39;dailylog&#39;)"><span class="icon">📓</span> Journal</div>
+    <div class="nav-item" id="nav-tagfilter" role="button" tabindex="0" onclick="showPage(&#39;tagfilter&#39;)"><span class="icon">🏷️</span> Tag Filter</div>
+    <div class="nav-item" id="nav-examples" role="button" tabindex="0" onclick="showPage('examples')"><span class="icon">🖼️</span> Examples</div>
+
+    <div class="nav-item" id="nav-settings" role="button" tabindex="0" onclick="showPage('settings')"><span class="icon">⚙️</span> Settings</div>
+  </nav>
+
+  <div class="sync-indicator" id="syncIndicator">
+    <div class="sync-dot" id="syncDot"></div>
+    <span id="syncText">Not configured</span>
+  </div>
+
+
+</aside>
+
+<canvas id="theme-fx-canvas" style="position:fixed;inset:0;pointer-events:none;z-index:9;opacity:0;transition:opacity 0.8s ease;"></canvas>
+<div class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()" title="Toggle sidebar">✕</div>
+
+<main class="main" id="mainEl" style="">
+  <header class="topbar">
+    <div class="page-title" id="page-title">Dashboard <span>performance overview</span></div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span style="font-size:11px;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:.6px;">Strategy</span>
+      <select id="strategy-switcher" onchange="switchStrategy(this.value)" style="background:var(--surface2);border:1px solid var(--border2);border-radius:8px;color:var(--text);padding:8px 28px 8px 10px;font-size:13px;font-family:inherit;font-weight:700;outline:none;cursor:pointer;max-width:180px;"></select>
+      <button class="btn btn-ghost btn-sm" onclick="openStrategyManager()" title="Manage strategies">Manage</button>
+    </div>
+    <div class="bg-panel-wrap">
+      <button class="bg-picker-btn" onclick="toggleBgPanel()">🖼️ Banner</button>
+      <div class="bg-panel" id="bgPanel">
+        <div class="bg-panel-title">🖼️ Page Banner</div>
+        <div style="margin-bottom:14px">
+          <label>Upload Image</label>
+          <div style="position: relative; background: var(--surface2); border: 1px solid var(--border2); border-radius: 8px; padding: 12px; text-align: center; cursor: pointer; font-size: 13px; color: var(--text3); font-weight: 600; transition: border-color 0.2s;" onclick="document.getElementById(&#39;bgFileInput&#39;).click()" onmouseover="this.style.borderColor=&#39;var(--accent)&#39;" onmouseout="this.style.borderColor=&#39;var(--border2)&#39;">📁 Click to choose image</div>
+        </div>
+        <div style="margin-bottom:14px">
+          <label>Banner Height</label>
+          <div class="bg-opacity-wrap">
+            <input type="range" id="bannerHeight" min="100" max="340" value="200" oninput="applyBannerHeight(this.value)">
+            <span class="bg-opacity-val" id="bannerHeightVal">200px</span>
+          </div>
+        </div>
+        <div style="margin-bottom:6px">
+          <label>Gradient Presets</label>
+          <div class="bg-presets">
+            <div class="bg-preset-swatch" style="background:linear-gradient(135deg,#1a1040,#4f8cff,#a78bfa)" onclick="applyBgGradient(&#39;135deg,#1a1040,#4f8cff,#a78bfa&#39;)"></div>
+            <div class="bg-preset-swatch" style="background:linear-gradient(135deg,#0a2a1a,#00d68f,#22d3ee)" onclick="applyBgGradient(&#39;135deg,#0a2a1a,#00d68f,#22d3ee&#39;)"></div>
+            <div class="bg-preset-swatch" style="background:linear-gradient(135deg,#2a0a10,#ff4d6a,#fbbf24)" onclick="applyBgGradient(&#39;135deg,#2a0a10,#ff4d6a,#fbbf24&#39;)"></div>
+            <div class="bg-preset-swatch" style="background:linear-gradient(135deg,#1a0a2a,#a78bfa,#ec4899)" onclick="applyBgGradient(&#39;135deg,#1a0a2a,#a78bfa,#ec4899&#39;)"></div>
+            <div class="bg-preset-swatch" style="background:linear-gradient(135deg,#0a1a2a,#22d3ee,#4f8cff)" onclick="applyBgGradient(&#39;135deg,#0a1a2a,#22d3ee,#4f8cff&#39;)"></div>
+            <div class="bg-preset-swatch" style="background:linear-gradient(180deg,#8B4513,#D2691E,#DEB887)" onclick="applyBgGradient(&#39;180deg,#3a1a08,#8B4513,#D2691E&#39;)"></div>
+          </div>
+        </div>
+        <button class="bg-remove-btn" onclick="removeBg()">✕ Remove Banner</button>
+      </div>
+    </div>
+    <div class="theme-panel-wrap">
+      <button class="bg-picker-btn" onclick="toggleThemePanel()">🎨 Theme</button>
+      <div class="theme-panel" id="themePanel">
+        <div class="bg-panel-title" style="margin-bottom:10px">🎨 Theme Colors</div>
+        <label style="display:block;margin-bottom:8px">Presets</label>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px" id="themePresets"></div>
+        <div class="theme-pickers-grid" id="themePickersGrid" data-built="1"><div class="theme-color-row" onclick="document.getElementById(&#39;cp_bg&#39;).click()"><div class="theme-color-swatch" style="background:#060810"><input type="color" id="cp_bg" value="#060810" oninput="onPickerChange(&#39;--bg&#39;,this.value)" onchange="onPickerChange(&#39;--bg&#39;,this.value)"></div><span class="theme-color-label">Background</span></div><div class="theme-color-row" onclick="document.getElementById(&#39;cp_surface&#39;).click()"><div class="theme-color-swatch" style="background:#0d1017"><input type="color" id="cp_surface" value="#0d1017" oninput="onPickerChange(&#39;--surface&#39;,this.value)" onchange="onPickerChange(&#39;--surface&#39;,this.value)"></div><span class="theme-color-label">Surface</span></div><div class="theme-color-row" onclick="document.getElementById(&#39;cp_surface2&#39;).click()"><div class="theme-color-swatch" style="background:#131824"><input type="color" id="cp_surface2" value="#131824" oninput="onPickerChange(&#39;--surface2&#39;,this.value)" onchange="onPickerChange(&#39;--surface2&#39;,this.value)"></div><span class="theme-color-label">Surface 2</span></div><div class="theme-color-row" onclick="document.getElementById(&#39;cp_surface3&#39;).click()"><div class="theme-color-swatch" style="background:#1a2030"><input type="color" id="cp_surface3" value="#1a2030" oninput="onPickerChange(&#39;--surface3&#39;,this.value)" onchange="onPickerChange(&#39;--surface3&#39;,this.value)"></div><span class="theme-color-label">Surface 3</span></div><div class="theme-color-row" onclick="document.getElementById(&#39;cp_border&#39;).click()"><div class="theme-color-swatch" style="background:#1e2535"><input type="color" id="cp_border" value="#1e2535" oninput="onPickerChange(&#39;--border&#39;,this.value)" onchange="onPickerChange(&#39;--border&#39;,this.value)"></div><span class="theme-color-label">Border</span></div><div class="theme-color-row" onclick="document.getElementById(&#39;cp_border2&#39;).click()"><div class="theme-color-swatch" style="background:#273044"><input type="color" id="cp_border2" value="#273044" oninput="onPickerChange(&#39;--border2&#39;,this.value)" onchange="onPickerChange(&#39;--border2&#39;,this.value)"></div><span class="theme-color-label">Border 2</span></div><div class="theme-color-row" onclick="document.getElementById(&#39;cp_text&#39;).click()"><div class="theme-color-swatch" style="background:#e8eeff"><input type="color" id="cp_text" value="#e8eeff" oninput="onPickerChange(&#39;--text&#39;,this.value)" onchange="onPickerChange(&#39;--text&#39;,this.value)"></div><span class="theme-color-label">Text</span></div><div class="theme-color-row" onclick="document.getElementById(&#39;cp_text2&#39;).click()"><div class="theme-color-swatch" style="background:#7a88aa"><input type="color" id="cp_text2" value="#7a88aa" oninput="onPickerChange(&#39;--text2&#39;,this.value)" onchange="onPickerChange(&#39;--text2&#39;,this.value)"></div><span class="theme-color-label">Text Muted</span></div><div class="theme-color-row" onclick="document.getElementById(&#39;cp_text3&#39;).click()"><div class="theme-color-swatch" style="background:#445069"><input type="color" id="cp_text3" value="#445069" oninput="onPickerChange(&#39;--text3&#39;,this.value)" onchange="onPickerChange(&#39;--text3&#39;,this.value)"></div><span class="theme-color-label">Text Dim</span></div><div class="theme-color-row" onclick="document.getElementById(&#39;cp_accent&#39;).click()"><div class="theme-color-swatch" style="background:#4f8cff"><input type="color" id="cp_accent" value="#4f8cff" oninput="onPickerChange(&#39;--accent&#39;,this.value)" onchange="onPickerChange(&#39;--accent&#39;,this.value)"></div><span class="theme-color-label">Accent</span></div><div class="theme-color-row" onclick="document.getElementById(&#39;cp_accent2&#39;).click()"><div class="theme-color-swatch" style="background:#7aaeff"><input type="color" id="cp_accent2" value="#7aaeff" oninput="onPickerChange(&#39;--accent2&#39;,this.value)" onchange="onPickerChange(&#39;--accent2&#39;,this.value)"></div><span class="theme-color-label">Accent Light</span></div><div class="theme-color-row" onclick="document.getElementById(&#39;cp_green&#39;).click()"><div class="theme-color-swatch" style="background:#00d68f"><input type="color" id="cp_green" value="#00d68f" oninput="onPickerChange(&#39;--green&#39;,this.value)" onchange="onPickerChange(&#39;--green&#39;,this.value)"></div><span class="theme-color-label">Win / Profit</span></div><div class="theme-color-row" onclick="document.getElementById(&#39;cp_red&#39;).click()"><div class="theme-color-swatch" style="background:#ff4d6a"><input type="color" id="cp_red" value="#ff4d6a" oninput="onPickerChange(&#39;--red&#39;,this.value)" onchange="onPickerChange(&#39;--red&#39;,this.value)"></div><span class="theme-color-label">Loss</span></div><div class="theme-color-row" onclick="document.getElementById(&#39;cp_yellow&#39;).click()"><div class="theme-color-swatch" style="background:#fbbf24"><input type="color" id="cp_yellow" value="#fbbf24" oninput="onPickerChange(&#39;--yellow&#39;,this.value)" onchange="onPickerChange(&#39;--yellow&#39;,this.value)"></div><span class="theme-color-label">Yellow</span></div><div class="theme-color-row" onclick="document.getElementById(&#39;cp_cyan&#39;).click()"><div class="theme-color-swatch" style="background:#22d3ee"><input type="color" id="cp_cyan" value="#22d3ee" oninput="onPickerChange(&#39;--cyan&#39;,this.value)" onchange="onPickerChange(&#39;--cyan&#39;,this.value)"></div><span class="theme-color-label">Cyan</span></div><div class="theme-color-row" onclick="document.getElementById(&#39;cp_purple&#39;).click()"><div class="theme-color-swatch" style="background:#a78bfa"><input type="color" id="cp_purple" value="#a78bfa" oninput="onPickerChange(&#39;--purple&#39;,this.value)" onchange="onPickerChange(&#39;--purple&#39;,this.value)"></div><span class="theme-color-label">Purple</span></div></div>
+        <!-- Notes Font Size Slider -->
+        <div style="margin-top:16px;border-top:1px solid var(--border);padding-top:16px">
+          <label style="display:block;margin-bottom:8px">Notes Font Size</label>
+          <div style="display:flex;align-items:center;gap:10px">
+            <input type="range" id="notesFontSizeSlider" min="14" max="24" value="16" step="1" style="flex:1" oninput="updateNotesFontSize(this.value)">
+            <span id="notesFontSizeVal" style="font-size:12px;font-family:&#39;JetBrains Mono&#39;,monospace;color:var(--accent2);min-width:36px;text-align:right">16px</span>
+          </div>
+        </div>
+        <!-- Effects Toggle -->
+        <div style="margin-top:16px;border-top:1px solid var(--border);padding-top:16px">
+          <label style="display:block;margin-bottom:8px">🎬 Background Effects</label>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="theme-preset-chip" id="fxToggleBtn" onclick="toggleEffects()" style="background:var(--surface2);border-color:var(--border2);color:var(--text2)">✅ On</button>
+            <button class="theme-preset-chip" onclick="cycleEffect()" style="background:var(--surface2);border-color:var(--border2);color:var(--text2)">🔄 Cycle Effect</button>
+          </div>
+        </div>
+        <button class="bg-remove-btn" style="margin-top:10px" onclick="resetTheme();showToast(&#39;↩ Theme reset&#39;)">↩ Reset to Default</button>
+      </div>
+    </div>
+
+  </header>
+
+  <div class="app-banner" id="appBanner" style="height: 200px;">
+    <img class="app-banner-img" id="bannerImg" src="" style="display: none;">
+    <canvas class="app-banner-gradient" id="bannerGradient" style="display:none"></canvas>
+    <div class="banner-controls">
+      <button class="banner-ctrl-btn" onclick="document.getElementById(&#39;bgFileInput&#39;).click()">🖼️ Change image</button>
+      <button class="banner-ctrl-btn" onclick="removeBg()">✕ Remove</button>
+      <input type="file" id="bgFileInput" accept="image/*" style="display:none" onchange="handleBgUpload(this)">
+    </div>
+  </div>
+
+  <div class="content-wrap">
+
+    <!-- DASHBOARD PAGE -->
+    <div class="page active" id="page-dashboard">
+      <div class="content">
+        <div class="stats-grid stats-grid-2" style="margin-bottom:16px;">
+          <div class="stat-card">
+            <div class="stat-label">Win Rate</div>
+            <div class="stat-value green" id="win-rate">0%</div>
+            <div class="stat-sub" id="win-loss-text">0W / 0L</div>
+            <div class="stat-sub" id="be-count-text" style="color:var(--text3);margin-top:2px;font-size:12px"></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Avg Max Move</div>
+            <div class="stat-value green" id="rr-ratio">0.00%</div>
+            <div class="stat-sub">max % reached after entry</div>
+            <div class="stat-sub trading-tip" id="trading-tip"></div>
+          </div>
+        </div>
+
+        <div class="charts-row charts-row-2">
+          <div class="card calendar-container">
+            <div class="calendar-header">
+              <button class="btn btn-ghost" onclick="changeMonth(-1)" style="padding:5px 14px;">← Prev</button>
+              <div class="cal-month-title" id="cal-title"></div>
+              <button class="btn btn-ghost" onclick="changeMonth(1)" style="padding:5px 14px;">Next →</button>
+            </div>
+            <div class="calendar-wrapper">
+              <div class="calendar-grid" id="cal-grid"><!-- rendered by renderCalendar() on init --></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">📅 Monthly Breakdown</div>
+              <select id="monthly-year-filter" onchange="renderMonthlyTable()" style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:6px 12px;font-size:13px;font-family:inherit;outline:none;cursor:pointer;"></select>
+            </div>
+            <div class="table-wrap">
+              <table style="width:100%;border-collapse:collapse;">
+                <thead><tr>
+                  <th class="monthly-th">📅 Month</th>
+                  <th class="monthly-th">⭐ Win Rate</th>
+                  <th class="monthly-th">📊 Total %</th>
+                  <th class="monthly-th"># Trades</th>
+                  <th class="monthly-th">✅ Wins</th>
+                  <th class="monthly-th">❌ Losses</th>
+                  <th class="monthly-th">⚖️ BE</th>
+                </tr></thead>
+                <tbody id="monthly-rows"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-grid stats-grid-4" style="margin-top:4px;">
+          <div class="card"><div class="card-title" style="margin-bottom:14px">Top Symbols</div><div id="top-symbols"></div></div>
+          <div class="card"><div class="card-title" style="margin-bottom:14px">Session Performance</div><div id="session-stats"></div></div>
+          <div class="card"><div class="card-title" style="margin-bottom:14px">Key Metrics</div><div id="advanced-stats"></div></div>
+          <div class="card"><div class="card-title" style="margin-bottom:14px">🔥 Streaks</div><div id="streak-stats"></div></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- JOURNAL PAGE -->
+    <div class="page" id="page-dailylog">
+      <div class="jnl-wrap">
+
+        <!-- ── Date bar ── -->
+        <div class="jnl-datebar">
+          <button class="jnl-nav-btn" onclick="navigateDay(-1)">←</button>
+          <div class="jnl-date-label" id="dailyLogDateDisplay" onclick="pickDailyDate()"></div>
+          <button class="jnl-nav-btn" onclick="navigateDay(1)">→</button>
+          <button class="jnl-today-btn" onclick="navigateDay(0,true)">Today</button>
+          <input type="date" id="dailyDatePicker" style="position:absolute;opacity:0;pointer-events:none;width:1px;height:1px" onchange="onDatePickerChange(this.value)">
+          <button class="btn btn-ghost" onclick="showPage('dashboard')" title="Go to Dashboard" style="font-size:13px;padding:5px 12px;display:flex;align-items:center;gap:5px;">📊 Dashboard</button><div style="flex:1"></div>
+          <span id="logSaveStatus" class="jnl-save-status"></span>
+          <button class="jnl-save-btn" onclick="saveDailyLog()">Save</button>
+          <button class="jnl-del-btn" onclick="deleteCurrentLog()">Delete</button>
+        </div>
+
+        <!-- ── Two columns ── -->
+        <div class="jnl-body">
+
+          <!-- LEFT: Quick stats + notes -->
+          <div class="jnl-left">
+
+            <!-- Day summary pills -->
+            <div class="jnl-summary-row">
+              <div class="jnl-pill">
+                <span class="jnl-pill-val" id="day-trades-count">0</span>
+                <span class="jnl-pill-lbl">Trades</span>
+              </div>
+              <div class="jnl-pill">
+                <span class="jnl-pill-val" id="day-total-pct">—</span>
+                <span class="jnl-pill-lbl">P&amp;L</span>
+              </div>
+
+            </div>
+
+            <!-- Notes -->
+            <div class="jnl-section">
+              <div class="jnl-section-label">Notes</div>
+              <textarea id="dayGeneralNotes" class="jnl-textarea" rows="4" placeholder="Mindset, market conditions, what you learned..." oninput="scheduleSaveLog()"></textarea>
+            </div>
+
+            <!-- Timeframe Analysis -->
+            <div class="jnl-section">
+              <div class="jnl-section-label">Timeframe Analysis</div>
+              <div class="jnl-tf-tabs" id="tfTabs"></div>
+              <div class="jnl-tf-body">
+                <div id="tfImgArea"></div>
+                <textarea class="tf-comment-box jnl-tf-text" id="tfCommentBox" placeholder="Structure, key levels, bias, confluences..." oninput="saveTfComment()"></textarea>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- RIGHT: Add trade + list -->
+          <div class="jnl-right">
+
+            <div class="jnl-section">
+              <div class="jnl-section-label" style="margin-bottom:12px">Trades</div>
+
+              <!-- Compact add form (always visible) -->
+              <div class="jnl-add-form" id="inlineTradeForm">
+                <div class="jnl-form-row">
+                  <input type="text" id="it-symbol" class="jnl-input jnl-symbol-input" placeholder="Symbol" autocomplete="off" oninput="this.value=this.value.toUpperCase()" onkeydown="if(event.key===&#39;Enter&#39;)document.getElementById(&#39;it-pct&#39;).focus()">
+                  <div class="jnl-dir-toggle">
+                    <button id="it-long-btn" class="jnl-dir long active" onclick="setInlineDir(&#39;Long&#39;)">▲ Long</button>
+                    <button id="it-short-btn" class="jnl-dir short" onclick="setInlineDir(&#39;Short&#39;)">▼ Short</button>
+                  </div>
+                </div>
+                <div class="jnl-form-row">
+                  <input type="number" id="it-pct" class="jnl-input" placeholder="Result %" step="any" onkeydown="if(event.key===&#39;Enter&#39;)saveInlineTrade()">
+                  <input type="number" id="it-rr" class="jnl-input" placeholder="Max % reached" step="any" onkeydown="if(event.key===&#39;Enter&#39;)saveInlineTrade()">
+                  <select id="it-session" class="jnl-input jnl-select">
+                    <option value="Asia">Asia</option>
+                    <option value="London">London</option>
+                    <option value="New York" selected="">New York</option>
+                    <option value="Overlap">Overlap</option>
+                  </select>
+                </div>
+                <div class="jnl-form-row">
+                  <input type="text" id="it-notes" class="jnl-input" placeholder="Notes (optional)" onkeydown="if(event.key===&#39;Enter&#39;)saveInlineTrade()">
+                  <button class="jnl-add-btn" onclick="saveInlineTrade()">+ Add</button>
+                </div>
+                <!-- Quick tag picker -->
+                <div id="it-tag-picker-row" style="display:flex;flex-direction:column;gap:6px;">
+                  <div id="it-selected-tags" style="display:none;flex-wrap:wrap;gap:5px;"></div>
+                  <div id="it-tag-quick-chips" style="display:flex;flex-wrap:wrap;gap:6px;min-height:16px;"></div>
+                </div>
+              </div>
+
+              <!-- Trades list -->
+              <div class="day-trades-list" id="dayTradesList"></div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAG FILTER PAGE -->
+    <div class="page" id="page-tagfilter">
+      <div class="filter-page-wrap">
+
+        <!-- Tag Manager Row -->
+        <div class="card" style="margin-bottom:20px;">
+          <div class="card-header" style="margin-bottom:14px;">
+            <div class="card-title">🏷️ Manage Tags</div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <input id="new-tag-input" class="jnl-input" style="width:180px;font-size:13px;" placeholder="New tag name..." onkeydown="if(event.key==='Enter')addGlobalTag()">
+              <button class="btn btn-primary btn-sm" onclick="addGlobalTag()">+ Add Tag</button>
+            </div>
+          </div>
+          <div id="global-tag-chips" style="display:flex;flex-wrap:wrap;gap:8px;min-height:32px;"></div>
+    </div>
+
+    <!-- ── Filter Stats Row ── -->
+    <div class="filter-stat-grid">
+      <div class="filter-stat-card"><div class="filter-stat-label">Trades</div><div class="filter-stat-val" id="fstat-count">0</div></div>
+      <div class="filter-stat-card"><div class="filter-stat-label">Win Rate</div><div class="filter-stat-val" id="fstat-wr">—</div><div class="filter-stat-bar"><div class="filter-stat-bar-fill" id="fstat-wr-bar" style="width:0%"></div></div></div>
+      <div class="filter-stat-card"><div class="filter-stat-label">Avg Max %</div><div class="filter-stat-val" id="fstat-rr">—</div></div>
+      <div class="filter-stat-card"><div class="filter-stat-label">Total P&amp;L</div><div class="filter-stat-val" id="fstat-pnl">—</div></div>
+    </div>
+
+    <!-- Filter Tag Buttons -->
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-header" style="margin-bottom:10px;">
+        <div class="card-title" style="font-size:14px;">🔍 Filter by Tags</div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button id="filter-mode-any" class="btn btn-sm btn-primary" onclick="setFilterMode('any')">Match Any</button>
+          <button id="filter-mode-all" class="btn btn-sm btn-ghost" onclick="setFilterMode('all')">Match All</button>
+        </div>
+      </div>
+      <div id="filter-tag-buttons" style="display:flex;flex-wrap:wrap;gap:8px;min-height:32px;"></div>
+    </div>
+
+    <!-- Filtered Trades -->
+    <div class="card" style="margin-bottom:20px;">
+      <div class="card-title" style="margin-bottom:10px;font-size:14px;" id="filter-list-title">All Trades (0)</div>
+      <div id="filter-trades-list"></div>
+    </div>
+
+    <!-- Tag Breakdown Table -->
+    <div class="card">
+      <div class="card-title" style="margin-bottom:10px;font-size:14px;">📊 Tag Breakdown</div>
+      <table style="width:100%;border-collapse:collapse;font-size:13px;">
+        <thead><tr style="color:var(--text3);font-size:11px;text-transform:uppercase;letter-spacing:0.5px;">
+          <th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--border);">Tag</th>
+          <th style="text-align:center;padding:6px 8px;border-bottom:1px solid var(--border);">Trades</th>
+          <th style="text-align:center;padding:6px 8px;border-bottom:1px solid var(--border);">Win Rate</th>
+          <th style="text-align:center;padding:6px 8px;border-bottom:1px solid var(--border);">Wins</th>
+          <th style="text-align:center;padding:6px 8px;border-bottom:1px solid var(--border);">Losses</th>
+          <th style="text-align:center;padding:6px 8px;border-bottom:1px solid var(--border);">Avg Max %</th>
+          <th style="text-align:center;padding:6px 8px;border-bottom:1px solid var(--border);">P&amp;L</th>
+        </tr></thead>
+        <tbody id="tag-breakdown-tbody"></tbody>
+      </table>
+    </div>
+
+    <!-- Tag Combos Card -->
+    <div class="card" style="margin-top:20px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+        <div class="card-title" style="font-size:14px;">🔗 Top Tag Combos</div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <label style="font-size:12px;color:var(--text3);font-weight:600;">Min combo size:</label>
+          <select id="combo-min-size" onchange="renderTagCombos()" style="background:var(--surface2);border:1px solid var(--border);border-radius:7px;color:var(--text);padding:5px 10px;font-size:12px;font-family:inherit;outline:none;cursor:pointer;">
+            <option value="2" selected>2 tags</option>
+            <option value="3">3 tags</option>
+            <option value="4">4 tags</option>
+          </select>
+          <label style="font-size:12px;color:var(--text3);font-weight:600;">Min trades:</label>
+          <select id="combo-min-trades" onchange="renderTagCombos()" style="background:var(--surface2);border:1px solid var(--border);border-radius:7px;color:var(--text);padding:5px 10px;font-size:12px;font-family:inherit;outline:none;cursor:pointer;">
+            <option value="1" selected>1+</option>
+            <option value="2">2+</option>
+            <option value="3">3+</option>
+            <option value="5">5+</option>
+          </select>
+        </div>
+      </div>
+      <div id="tag-combos-container"></div>
+    </div>
+
+  </div>
+</div>
+
+    <!-- EXAMPLES PAGE -->
+    <div class="page" id="page-examples">
+      <div style="padding:28px 32px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px;">
+          <div style="font-size:23px;font-weight:800;">🖼️ Trade Examples</div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <select id="examples-filter" onchange="renderExamplesPage()" style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:7px 12px;font-size:13px;font-family:inherit;outline:none;cursor:pointer;">
+              <option value="all">All Trades with Charts</option>
+              <option value="wins">Wins Only</option>
+              <option value="losses">Losses Only</option>
+            </select>
+          </div>
+        </div>
+        <div id="examples-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(420px,100%),1fr));gap:20px;"></div>
+        <div id="examples-empty" style="display:none;text-align:center;padding:80px 20px;color:var(--text3);">
+          <div style="font-size:48px;margin-bottom:16px;">🖼️</div>
+          <div style="font-size:18px;font-weight:700;margin-bottom:8px;">No trade examples yet</div>
+          <div style="font-size:14px;">Upload chart images when logging trades to build your examples library.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS PAGE -->
+    <div class="page" id="page-settings">
+      <div style="padding:28px 32px;">
+        <div style="font-size:23px;font-weight:800;margin-bottom:24px;">⚙️ Settings</div>
+
+        <div class="card" style="max-width:600px;margin-top:0">
+          <div class="card-title" style="margin-bottom:20px">☁️ Supabase Connection</div>
+          <div class="form-group">
+            <label>Supabase URL</label>
+            <input type="text" id="sb-url" placeholder="https://xxxx.supabase.co" style="font-size:13px">
+          </div>
+          <div class="form-group">
+            <label>Supabase Anon Key</label>
+            <input type="password" id="sb-key" placeholder="eyJhbGc..." style="font-size:13px">
+          </div>
+          <div style="display:flex;gap:10px;margin-top:8px;flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="saveSupabaseConfig()">💾 Save &amp; Connect</button>
+            <button class="btn btn-ghost" onclick="testSupabaseConnection()">🔌 Test Connection</button>
+            <button class="btn btn-ghost" onclick="clearSupabaseConfig()">🗑️ Remove Keys</button>
+          </div>
+          <div style="margin-top:10px;font-size:12px;color:var(--text3);line-height:1.6">Your keys are saved only in this browser (localStorage) — they're remembered automatically next time you open the app, and are never sent anywhere except directly to your own Supabase project.</div>
+          <div id="sb-status" style="margin-top:14px;font-size:13px;color:var(--text3)"></div>
+        </div>
+
+        <div class="card" style="max-width:600px;margin-top:0">
+          <div class="card-title" style="margin-bottom:20px">☁️ Sync Data</div>
+          <p style="font-size:14px;color:var(--text2);margin-bottom:16px;line-height:1.6">Your data syncs automatically to the cloud whenever you make a change.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="syncToSupabase()">⬆️ Force Push</button>
+            <button class="btn btn-ghost" onclick="pullFromSupabase()">⬇️ Pull from Cloud</button>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;">
+            <button class="btn btn-ghost" onclick="cleanupOrphanCloudImages()" title="Delete cloud images that no trade or journal entry uses any more">🧹 Clean orphaned cloud images</button>
+          </div>
+          <div id="sync-log" style="margin-top:14px;font-size:13px;color:var(--text3);line-height:1.8;"></div>
+        </div>
+
+
+        <div class="card settings-card">
+          <div class="card-title">💾 Backup &amp; Storage</div>
+          <div id="storage-meter" class="storage-meter"></div>
+          <label class="check-row"><input type="checkbox" id="backup-with-images" checked> Include chart images</label>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btn-export-all" onclick="exportAllData()">⬇️ Download backup</button>
+            <button class="btn btn-ghost" onclick="chooseImportFile()">⬆️ Import file</button>
+            <button class="btn btn-ghost" id="btn-export-cloud" onclick="exportCloudData()" title="Download a copy directly from Supabase">☁️ Cloud copy</button>
+          </div>
+          <input type="file" id="import-file" accept="application/json,.json" style="display:none" onchange="handleImportFile(this)">
+          <div class="backup-last" id="backup-last"></div>
+          <div class="backup-section-divider">
+            <div class="backup-subhead">
+              <span>🛟 Safety Copies</span>
+              <button class="btn btn-ghost btn-sm btn-danger-ghost" id="btn-clear-copies" onclick="deleteAllSafetyCopies()">Clear</button>
+            </div>
+            <div id="snapshot-list" class="snap-list"></div>
+          </div>
+        </div>
+
+        <div class="card" style="max-width:600px;margin-top:0">
+          <div class="card-title" style="margin-bottom:20px">⚖️ Breakeven Threshold</div>
+          <p style="font-size:14px;color:var(--text2);margin-bottom:14px;line-height:1.6">A trade whose result is smaller than this (in %, positive or negative) is counted as Breakeven (BE) instead of a win or loss. Different markets need different values.</p>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <input type="number" id="be-threshold" min="0" max="100" step="0.01" value="0.1" style="width:110px;font-size:13px">
+            <span style="color:var(--text3);font-size:13px">%</span>
+            <button class="btn btn-primary" onclick="saveBeThreshold()">💾 Save</button>
+            <button class="btn btn-ghost" onclick="recalcAllResults()" title="Re-classify all existing trades with the saved threshold">🔄 Re-classify existing trades</button>
+          </div>
+        </div>
+
+        <div class="card" style="max-width:600px;margin-top:0">
+          <div class="card-title" style="margin-bottom:20px">⚠️ Danger Zone</div>
+          <button class="btn" style="background:var(--red-bg);color:var(--red);border:1px solid var(--red)" onclick="clearAllData()">🗑️ Clear All Local Data</button>
+        </div>
+      </div>
+    </div>
+
+</div><!-- /content-wrap -->
+</main>
+
+
+<!-- IMPORT MODAL -->
+<div class="overlay" id="import-modal" style="z-index:450;">
+  <div class="modal modal-sm">
+    <div class="modal-header"><div class="modal-title">⬆️ Import backup</div><button class="close-btn" onclick="closeImportModal()" aria-label="Close">✕</button></div>
+    <div class="modal-body">
+      <div id="import-summary"></div>
+      <p class="settings-help" style="margin-top:14px"><b>Merge</b> keeps everything you have and adds what is missing from the file. <b>Replace</b> makes this device match the file exactly (a safety copy of the current data is saved first).</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeImportModal()">Cancel</button>
+      <button class="btn btn-ghost" onclick="confirmImport('replace')">Replace</button>
+      <button class="btn btn-primary" onclick="confirmImport('merge')">Merge</button>
+    </div>
+  </div>
+</div>
+
+<!-- TRADE MODAL -->
+<div class="overlay" id="trade-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">📝 Log Trade</div>
+      <button class="close-btn" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Symbol *</label>
+        <input type="text" id="f-symbol" placeholder="EURUSD, BTC/USD" style="text-transform:uppercase">
+      </div>
+      <div class="form-group">
+        <label>Date &amp; Time *</label>
+        <input type="datetime-local" id="f-date">
+      </div>
+      <div class="form-group">
+        <label>Direction *</label>
+        <div class="direction-toggle">
+          <button class="dir-btn long active" id="dir-long" onclick="setDir(&#39;Long&#39;)">📈 Long</button>
+          <button class="dir-btn short" id="dir-short" onclick="setDir(&#39;Short&#39;)">📉 Short</button>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Max Move % (max % price reached after entry, even after the trade was closed)</label>
+          <input type="number" id="f-rr" placeholder="e.g., 3.5" step="any">
+        </div>
+        <div class="form-group">
+          <label>Result (%) *</label>
+          <input type="number" id="f-result-pct" placeholder="+2.5 or -1.2" step="any">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Lots</label>
+          <input type="number" id="f-lots" placeholder="e.g., 0.50" step="any" min="0">
+        </div>
+        <div class="form-group">
+          <label>Session</label>
+          <select id="f-session">
+            <option value="Asia">Asia</option>
+            <option value="London">London</option>
+            <option value="New York" selected="">New York</option>
+            <option value="Overlap">Overlap</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Notes (optional)</label>
+        <textarea id="f-notes" rows="2" placeholder="What happened? Emotions?"></textarea>
+      </div>
+      <div class="form-group">
+        <label>🏷️ Tags</label>
+        <div class="tag-input-wrap" id="modal-tag-wrap" onclick="document.getElementById('modal-tag-input').focus()">
+          <input id="modal-tag-input" placeholder="Type a tag and press Enter..." onkeydown="handleTagInputKey(event,'modal')" autocomplete="off">
+        </div>
+        <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;" id="modal-tag-suggestions"></div>
+      </div>
+      <div class="form-group">
+        <label>📊 Chart Timeframes</label>
+        <div class="chart-tabs" id="chartTabs">
+          <button class="chart-tab-btn active" onclick="switchChartTab(this,&#39;Weekly&#39;)">Weekly</button>
+          <button class="chart-tab-btn" onclick="switchChartTab(this,&#39;Daily&#39;)">Daily</button>
+          <button class="chart-tab-btn" onclick="switchChartTab(this,&#39;4H&#39;)">4H</button>
+          <button class="chart-tab-btn" onclick="switchChartTab(this,&#39;1H&#39;)">1H</button>
+          <button class="chart-tab-btn" onclick="switchChartTab(this,&#39;30M&#39;)">30M</button>
+          <button class="chart-tab-btn" onclick="switchChartTab(this,&#39;15M&#39;)">15M</button>
+          <button class="chart-tab-btn" onclick="switchChartTab(this,&#39;5M&#39;)">5M</button>
+        </div>
+        <div id="chartUploadArea"></div>
+        <div class="form-group" style="margin-top:10px;margin-bottom:0">
+          <label style="font-size:12px;color:var(--text3)">Comment on this chart</label>
+          <textarea id="trade-chart-comment" rows="2" placeholder="What do you see on this timeframe?" style="font-size:13px" oninput="saveTradeChartComment()"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveTrade()">💾 Save Trade</button>
+    </div>
+  </div>
+</div>
+
+<!-- DAY TRADES MODAL (Dashboard calendar click) -->
+<div class="overlay" id="day-trades-modal">
+  <div class="modal" style="max-width:900px;">
+    <div class="modal-header">
+      <div class="modal-title" id="day-modal-title">📆 Trades</div>
+      <button class="close-btn" onclick="closeDayModal()">✕</button>
+    </div>
+    <div class="modal-body" id="day-modal-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeDayModal()">Close</button>
+      <button class="btn btn-primary" onclick="closeDayModal();goToDayLog(lastClickedDate)">📓 Open Full Log</button>
+    </div>
+  </div>
+</div>
+
+<!-- STRATEGY PROFILE MANAGER -->
+<div class="overlay" id="strategy-manager-modal">
+  <div class="modal modal-sm">
+    <div class="modal-header"><div class="modal-title">Strategy Profiles</div><button class="close-btn" onclick="closeStrategyManager()">✕</button></div>
+    <div class="modal-body">
+      <div id="strategy-profile-list" style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px;"></div>
+      <div style="border-top:1px solid var(--border);padding-top:18px;">
+        <div class="jnl-section-label">New strategy</div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input id="new-strategy-name" class="jnl-input" placeholder="e.g. London Reversal" onkeydown="if(event.key==='Enter')createStrategy()">
+          <input id="new-strategy-color" type="color" value="#4f8cff" title="Profile color" style="width:42px;height:38px;padding:3px;cursor:pointer;">
+          <button class="btn btn-primary btn-sm" onclick="createStrategy()">Add</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LIGHTBOX for trade charts -->
+<div id="lightbox" class="lightbox" onclick="if(event.target===this)closeLightbox()">
+  <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+  <div class="lightbox-img-wrap" id="lightboxImgWrap"><img id="lightbox-img" src="" alt=""></div>
+  <div class="lightbox-controls">
+    <button class="lightbox-btn" onclick="prevImage()">← Prev</button>
+    <span class="lightbox-label" id="lb-tf-label">Weekly</span>
+    <span class="lightbox-counter" id="lb-counter">1 / 1</span>
+    <button class="lightbox-btn" onclick="nextImage()">Next →</button>
+    <button class="lightbox-zoom-btn" onclick="toggleLightboxZoom()" id="lb-zoom-btn">🔍 Zoom</button>
+  </div>
+  <div class="lightbox-comment" id="lb-comment-wrap">
+    <div class="lightbox-comment-label">💬 Comment</div>
+    <div class="lightbox-comment-text" id="lb-comment-text" dir="auto"></div>
+  </div>
+</div>
+
+<!-- CUSTOM CONFIRM DIALOG -->
+
+
+<div class="overlay" id="confirm-overlay" style="z-index:500;">
+  <div class="modal modal-sm" style="padding:0;">
+    <div class="modal-body" style="padding:28px 26px 20px;">
+      <div id="confirm-icon" style="font-size:32px;margin-bottom:12px;text-align:center;"></div>
+      <div id="confirm-title" style="font-size:17px;font-weight:800;margin-bottom:8px;text-align:center;"></div>
+      <div id="confirm-msg" style="font-size:14px;color:var(--text2);line-height:1.6;text-align:center;"></div>
+    </div>
+    <div class="modal-footer" style="justify-content:center;gap:10px;">
+      <button class="btn btn-ghost btn-sm" id="confirm-cancel-btn">Cancel</button>
+      <button class="btn btn-sm" id="confirm-ok-btn">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/utils.js"></script>
+<script src="js/stats.js"></script>
+<script src="js/image-store.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/supabase.js"></script>
+<script src="js/cloud-images.js"></script>
+<script src="js/data.js"></script>
+<script src="js/navigation.js"></script>
+<script src="js/daily-log.js"></script>
+<script src="js/sidebar.js"></script>
+<script src="js/daily-trades.js"></script>
+<script src="js/trade-modal.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/calendar.js"></script>
+<script src="js/monthly-table.js"></script>
+<script src="js/lightbox.js"></script>
+<script src="js/theme.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/banner.js"></script>
+<script src="js/theme-effects.js"></script>
+<script src="js/tags.js"></script>
+<script src="js/tag-filter.js"></script>
+<script src="js/tips.js"></script>
+<script src="js/examples.js"></script>
+<script src="js/bidi.js"></script>
+<script src="js/backup.js"></script>
+</body>
+</html>

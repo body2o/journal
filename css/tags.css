@@ -1,0 +1,46 @@
+/* ── Tags & Filter Page ── */
+.tag-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 20px; cursor: default; white-space: nowrap; }
+.tag-chip-remove { cursor: pointer; opacity: 0.6; font-size: 10px; margin-left: 2px; transition: opacity .15s; }
+.tag-chip-remove:hover { opacity: 1; }
+
+/* tag palette — 10 colors cycling by index */
+.tag-color-0  { background: rgba(79,140,255,0.15);  color: #7aaeff; border: 1px solid rgba(79,140,255,0.3); }
+.tag-color-1  { background: rgba(0,214,143,0.13);   color: #00d68f; border: 1px solid rgba(0,214,143,0.3); }
+.tag-color-2  { background: rgba(255,77,106,0.13);  color: #ff6b85; border: 1px solid rgba(255,77,106,0.3); }
+.tag-color-3  { background: rgba(167,139,250,0.15); color: #a78bfa; border: 1px solid rgba(167,139,250,0.3); }
+.tag-color-4  { background: rgba(251,191,36,0.13);  color: #fbbf24; border: 1px solid rgba(251,191,36,0.3); }
+.tag-color-5  { background: rgba(34,211,238,0.13);  color: #22d3ee; border: 1px solid rgba(34,211,238,0.3); }
+.tag-color-6  { background: rgba(45,212,191,0.13);  color: #2dd4bf; border: 1px solid rgba(45,212,191,0.3); }
+.tag-color-7  { background: rgba(248,113,113,0.13); color: #f87171; border: 1px solid rgba(248,113,113,0.3); }
+.tag-color-8  { background: rgba(52,211,153,0.13);  color: #34d399; border: 1px solid rgba(52,211,153,0.3); }
+.tag-color-9  { background: rgba(251,146,60,0.13);  color: #fb923c; border: 1px solid rgba(251,146,60,0.3); }
+
+/* Tag input area inside trade form */
+.tag-input-wrap { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 7px 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; cursor: text; min-height: 38px; transition: border-color var(--transition-fast), box-shadow var(--transition-fast); }
+.tag-input-wrap:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(79,140,255,0.08); }
+.tag-input-wrap input { border: none; background: transparent; color: var(--text); font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600; outline: none; flex: 1; min-width: 80px; }
+.tag-input-wrap input::placeholder { color: var(--text3); }
+
+/* Filter page */
+.filter-page-wrap { padding: 28px 32px; }
+.filter-tags-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 0; }
+.filter-tag-btn { padding: 7px 16px; border-radius: 20px; border: 1px solid var(--border2); background: var(--surface2); color: var(--text2); font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; transition: all var(--transition-fast); white-space: nowrap; }
+.filter-tag-btn:hover { border-color: var(--border); color: var(--text); transform: translateY(-1px); }
+.filter-tag-btn.active { box-shadow: 0 0 0 1.5px currentColor; transform: translateY(-1px); }
+.filter-stat-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 24px; }
+@media (max-width: 1100px) { .filter-stat-grid { grid-template-columns: repeat(2,1fr); } }
+.filter-stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; transition: border-color var(--transition-fast), box-shadow var(--transition-fast); }
+.filter-stat-card:hover { border-color: var(--border2); box-shadow: var(--shadow-sm); }
+.filter-stat-label { font-size: 11px; color: var(--text2); font-weight: 700; text-transform: uppercase; letter-spacing: .8px; margin-bottom: 8px; }
+.filter-stat-val { font-size: 28px; font-weight: 800; font-family: 'JetBrains Mono', monospace; line-height: 1; }
+.filter-trade-row { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 10px; background: var(--surface2); border: 1px solid var(--border); margin-bottom: 8px; transition: all var(--transition-fast); }
+.filter-trade-row:hover { border-color: var(--border2); box-shadow: var(--shadow-sm); }
+.filter-stat-bar { height:4px; background:var(--surface3); border-radius:4px; margin-top:10px; overflow:hidden; }
+.filter-stat-bar-fill { height:100%; border-radius:4px; transition:width 0.4s ease; }
+.filter-no-results { text-align: center; padding: 48px 20px; color: var(--text3); font-size: 15px; }
+.tag-manage-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; cursor: pointer; border: 1px solid rgba(79,140,255,0.2); background: rgba(79,140,255,0.06); transition: all var(--transition-fast); }
+.tag-manage-chip:hover { opacity: .85; transform: translateY(-1px); }
+
+
+
+/* STRATEGY NOTES */

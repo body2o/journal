@@ -1,0 +1,60 @@
+/* DAILY LOG PAGE */
+.daily-log-header { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; flex-wrap: wrap; }
+.daily-log-date-nav { display: flex; align-items: center; gap: 10px; }
+.date-nav-btn { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border2); background: var(--surface2); color: var(--text2); cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+.date-nav-btn:hover { background: var(--surface3); color: var(--text); }
+.current-date-display { font-size: 20px; font-weight: 800; cursor: pointer; padding: 6px 16px; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); transition: all 0.2s; }
+.current-date-display:hover { border-color: var(--accent); color: var(--accent2); }
+
+/* Daily Overview Card */
+.day-overview { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+.day-stat { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 16px; text-align: center; }
+.day-stat-val { font-size: 26px; font-weight: 800; font-family: 'JetBrains Mono', monospace; }
+.day-stat-lbl { font-size: 12px; color: var(--text2); margin-top: 4px; font-weight: 700; text-transform: uppercase; }
+
+/* Timeframe Comments Section */
+.tf-section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; margin-bottom: 20px; }
+.tf-section-title { font-size: 16px; font-weight: 800; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+.tf-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.tf-tab { padding: 6px 14px; border-radius: var(--radius-xs); border: 1px solid var(--border); background: var(--surface2); color: var(--text2); font-size: 12px; font-weight: 700; cursor: pointer; transition: all var(--transition-fast); font-family: inherit; letter-spacing: 0.2px; }
+.tf-tab:hover { border-color: var(--border2); color: var(--text); background: var(--surface3); }
+.tf-tab.active { background: rgba(79,140,255,0.12); border-color: rgba(79,140,255,0.35); color: var(--accent2); box-shadow: 0 0 12px rgba(79,140,255,0.1); }
+.tf-tab.has-data { border-color: rgba(0,214,143,0.35); color: var(--green); background: rgba(0,214,143,0.06); }
+.tf-tab.has-data.active { background: rgba(0,214,143,0.12); }
+.tf-content { display: flex; flex-direction: column; gap: 14px; }
+.tf-comment-box { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 13px; font-size: var(--notes-font-size); color: var(--text); resize: vertical; min-height: 90px; font-family: inherit; outline: none; transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast); width: 100%; line-height: 1.6; }
+.tf-comment-box:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(79,140,255,0.1); background: var(--surface); }
+.tf-comment-box:hover { border-color: var(--border2); }
+.tf-img-wrap { position: relative; border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--border2); }
+.tf-img-wrap img { width: 100%; max-height: 200px; object-fit: cover; display: block; cursor: pointer; }
+.tf-img-remove { position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; background: rgba(239,68,68,0.85); border: none; border-radius: 50%; color: white; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.tf-images-container { display: flex; flex-direction: column; gap: 12px; margin-bottom: 12px; }
+.tf-image-item { position: relative; width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid var(--border2); background: var(--surface2); box-shadow: var(--shadow-md); transition: all var(--transition-base); }
+.tf-image-item:hover { border-color: var(--accent); box-shadow: var(--shadow-lg); transform: translateY(-1px); }
+.tf-image-item img { width: 100%; height: auto; max-height: 520px; object-fit: contain; cursor: zoom-in; display: block; background: var(--surface2); }
+.tf-image-remove { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; background: rgba(239,68,68,0.85); border: none; border-radius: 50%; color: white; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.4); transition: background .15s; }
+.tf-image-remove:hover { background: rgba(239,68,68,1); }
+.tf-add-image-btn { padding: 6px 12px; background: var(--surface3); border: 1px dashed var(--border2); border-radius: 8px; color: var(--text2); font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+.tf-trade-picker { position: absolute; z-index: 200; background: var(--surface2); border: 1px solid var(--border2); border-radius: 10px; padding: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); min-width: 220px; max-height: 240px; overflow-y: auto; }
+.tf-trade-picker-item { padding: 7px 10px; border-radius: 7px; cursor: pointer; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; transition: background .1s; }
+.tf-trade-picker-item:hover { background: var(--surface3); }
+.tf-trade-picker-item.already-linked { color: var(--text3); cursor: default; }
+.tf-trade-picker-item.already-linked:hover { background: transparent; }
+.tf-img-link-bar { padding: 6px 10px 8px; display: flex; align-items: center; }
+.tf-img-link-btn { background: var(--surface3); border: 1px dashed var(--border2); border-radius: 7px; color: var(--text2); font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; padding: 4px 10px; transition: all .15s; display: flex; align-items: center; gap: 5px; }
+.tf-img-link-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(79,140,255,0.08); }
+.tf-img-link-btn:has(.tf-img-linked-label) { border-style: solid; border-color: rgba(79,140,255,0.35); background: rgba(79,140,255,0.1); color: var(--text); }
+.tf-img-linked-label { font-size: 12px; font-weight: 700; }
+
+/* Trades in daily log */
+.day-trades-section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; margin-bottom: 20px; }
+.day-trades-list { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+.day-trade-card { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px 16px; display: flex; align-items: center; gap: 14px; transition: border-color 0.2s; }
+.day-trade-card:hover { border-color: var(--border2); }
+.day-trade-symbol { font-size: 16px; font-weight: 800; font-family: 'JetBrains Mono', monospace; color: var(--accent2); min-width: 80px; }
+.day-trade-info { flex: 1; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.day-trade-pct { font-size: 16px; font-weight: 800; font-family: 'JetBrains Mono', monospace; }
+.day-trade-charts { display: flex; gap: 4px; flex-wrap: wrap; }
+
+/* Notes area */
+.day-notes-section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; margin-bottom: 20px; }

@@ -1,0 +1,26 @@
+/* TRADE CHART PILLS */
+.trade-chart-pills { display: flex; gap: 4px; flex-wrap: wrap; }
+.trade-chart-pill { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: rgba(79,140,255,0.12); color: var(--accent2); border: 1px solid rgba(79,140,255,0.2); cursor: pointer; transition: all 0.15s; letter-spacing: 0.3px; }
+.trade-chart-pill:hover { background: rgba(79,140,255,0.2); }
+
+/* LIGHTBOX */
+.lightbox { position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 1000; display: none; align-items: center; justify-content: center; flex-direction: column; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+.lightbox.open { display: flex; animation: lbFadeIn 0.25s ease both; }
+@keyframes lbFadeIn { from { opacity: 0; } to { opacity: 1; } }
+.lightbox-img-wrap { overflow: hidden; display: flex; align-items: center; justify-content: center; width: 90vw; height: 78vh; cursor: zoom-in; border-radius: 14px; position: relative; }
+.lightbox-img-wrap.zoomed { cursor: grab; }
+.lightbox-img-wrap.zoomed.dragging { cursor: grabbing; }
+.lightbox img { max-width: 85vw; max-height: 78vh; border-radius: 14px; box-shadow: 0 0 60px rgba(0,0,0,0.6); transform-origin: center center; transition: transform 0.15s ease; display: block; user-select: none; pointer-events: none; }
+.lightbox-controls { display: flex; gap: 12px; margin-top: 20px; align-items: center; flex-wrap: wrap; justify-content: center; }
+.lightbox-btn { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); color: white; padding: 8px 22px; border-radius: 30px; cursor: pointer; font-size: 14px; font-family: inherit; font-weight: 600; transition: all var(--transition-fast); }
+.lightbox-btn:hover { background: rgba(255,255,255,0.18); border-color: rgba(255,255,255,0.25); transform: translateY(-1px); }
+.lightbox-btn:active { transform: translateY(0); }
+.lightbox-zoom-btn { background: rgba(79,140,255,0.15); border: 1px solid rgba(79,140,255,0.3); color: var(--accent2); padding: 8px 16px; border-radius: 30px; cursor: pointer; font-size: 13px; font-family: inherit; font-weight: 700; transition: all var(--transition-fast); }
+.lightbox-zoom-btn:hover { background: rgba(79,140,255,0.25); transform: translateY(-1px); }
+.lightbox-label { background: rgba(79,140,255,0.2); color: var(--accent2); font-size: 12px; font-weight: 800; padding: 4px 12px; border-radius: 20px; letter-spacing: 0.5px; }
+.lightbox-counter { color: var(--text2); font-size: 13px; padding: 0 8px; }
+.lightbox-close { position: absolute; top: 22px; right: 30px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); color: white; font-size: 20px; cursor: pointer; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: all var(--transition-fast); z-index: 10; }
+.lightbox-close:hover { background: rgba(239,68,68,0.7); border-color: transparent; transform: scale(1.1); }
+.lightbox-comment { margin-top: 16px; background: var(--surface2); border: 1px solid var(--border2); border-radius: 8px; padding: 10px 16px; max-width: 600px; width: 100%; display: none; }
+.lightbox-comment-label { font-size: 10px; color: var(--text3); font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 4px; }
+.lightbox-comment-text { font-size: 16px; color: var(--text2); line-height: 1.6; }

@@ -1,0 +1,35 @@
+/* FILTERS */
+.filter-row { display: flex; gap: 10px; align-items: center; margin-bottom: 20px; flex-wrap: wrap; }
+.search-box, .filter-row select { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 9px 13px; color: var(--text); font-size: 14px; min-width: 140px; font-family: inherit; outline: none; transition: border-color var(--transition-fast), background var(--transition-fast); }
+.search-box:focus, .filter-row select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(79,140,255,0.1); }
+.search-box:hover, .filter-row select:hover { background: var(--surface3); border-color: var(--border2); }
+.search-box { flex: 1; min-width: 200px; }
+
+/* MODAL */
+.overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); z-index: 200; display: none; align-items: center; justify-content: center; }
+.overlay.open { display: flex; animation: overlayIn 0.2s ease both; }
+@keyframes overlayIn { from { opacity: 0; } to { opacity: 1; } }
+.modal { background: var(--surface); border: 1px solid var(--border2); border-radius: 22px; width: 580px; max-width: 95vw; max-height: 92vh; overflow-y: auto; box-shadow: var(--shadow-xl), 0 0 0 1px rgba(79,140,255,0.08); animation: modalIn 0.3s var(--ease-spring) both; }
+@keyframes modalIn { from { opacity: 0; transform: scale(0.92) translateY(20px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+.modal-header { padding: 22px 26px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: var(--surface2); border-radius: 21px 21px 0 0; }
+.modal-title { font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+.close-btn { width: 32px; height: 32px; border-radius: var(--radius-xs); border: 1px solid var(--border); background: transparent; cursor: pointer; color: var(--text2); transition: all var(--transition-fast); font-size: 16px; display: flex; align-items: center; justify-content: center; }
+.close-btn:hover { background: var(--red-bg); color: var(--red); border-color: var(--red); transform: rotate(90deg); }
+.modal-body { padding: 24px 26px; }
+.modal-footer { padding: 18px 26px; border-top: 1px solid var(--border); display: flex; gap: 12px; justify-content: flex-end; background: var(--surface2); border-radius: 0 0 21px 21px; }
+.form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+label { font-size: 12px; color: var(--text2); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; display: flex; align-items: center; gap: 4px; }
+input, select, textarea { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text); padding: 11px 14px; font-size: 14px; font-family: inherit; outline: none; transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast); }
+input:hover, select:hover, textarea:hover { background: var(--surface3); border-color: var(--border2); }
+input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(79,140,255,0.1); background: var(--surface2); }
+input::placeholder, textarea::placeholder { color: var(--text3); }
+.direction-toggle { display: flex; gap: 10px; }
+.dir-btn { flex: 1; padding: 11px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface2); color: var(--text2); font-weight: 700; cursor: pointer; transition: all var(--transition-fast); font-family: inherit; font-size: 14px; }
+.dir-btn:hover { border-color: var(--border2); background: var(--surface3); }
+.dir-btn.long.active { background: var(--green-bg); border-color: var(--green); color: var(--green); box-shadow: 0 0 15px rgba(0,214,143,0.15); }
+.dir-btn.short.active { background: var(--red-bg); border-color: var(--red); color: var(--red); box-shadow: 0 0 15px rgba(255,77,106,0.15); }
+.chart-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.chart-tab-btn { padding: 6px 13px; border-radius: var(--radius-xs); border: 1px solid var(--border); background: var(--surface2); color: var(--text2); font-size: 12px; font-weight: 700; cursor: pointer; transition: all var(--transition-fast); font-family: inherit; letter-spacing: 0.3px; }
+.chart-tab-btn:hover { border-color: var(--border2); color: var(--text); background: var(--surface3); }
+.chart-tab-btn.active { background: rgba(79,140,255,0.12); border-color: rgba(79,140,255,0.35); color: var(--accent2); box-shadow: 0 0 10px rgba(79,140,255,0.08); }

@@ -1,0 +1,31 @@
+/* ── Examples Page ── */
+.example-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; transition: all var(--transition-base); }
+.example-card:hover { border-color: var(--border2); transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+.example-card-header { padding: 16px 18px 12px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); }
+.example-symbol { font-size: 18px; font-weight: 800; font-family: 'JetBrains Mono', monospace; color: var(--accent2); }
+.example-dir-badge { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 6px; }
+.example-dir-badge.long { background: rgba(0,214,143,0.12); color: var(--green); border: 1px solid rgba(0,214,143,0.15); }
+.example-dir-badge.short { background: rgba(255,77,106,0.12); color: var(--red); border: 1px solid rgba(255,77,106,0.15); }
+.example-result { font-size: 16px; font-weight: 800; font-family: 'JetBrains Mono', monospace; margin-left: auto; }
+.example-meta { display: flex; gap: 8px; align-items: center; margin-left: auto; }
+.example-session { font-size: 11px; color: var(--text3); background: var(--surface3); padding: 3px 8px; border-radius: 6px; font-weight: 600; }
+.example-date { font-size: 11px; color: var(--text3); font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+.example-charts { display: flex; flex-direction: column; gap: 0; }
+.example-chart-item { position: relative; border-bottom: 1px solid var(--border); }
+.example-chart-item:last-child { border-bottom: none; }
+.example-chart-item img { width: 100%; max-height: 400px; object-fit: contain; display: block; cursor: pointer; background: var(--surface2); transition: opacity 0.2s; }
+.example-chart-item img:hover { opacity: 0.92; }
+.example-chart-label { position: absolute; top: 8px; left: 8px; background: rgba(0,0,0,0.7); color: var(--accent2); font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; backdrop-filter: blur(8px); pointer-events: none; letter-spacing: 0.3px; }
+.example-chart-comment { padding: 10px 16px; font-size: 13px; color: var(--text2); line-height: 1.6; background: var(--surface2); border-top: 1px solid var(--border); font-style: italic; }
+.example-notes { padding: 12px 18px; font-size: 13px; color: var(--text2); line-height: 1.6; border-top: 1px solid var(--border); }
+.example-tags { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px 18px 14px; }
+.example-empty-charts { text-align: center; padding: 30px 20px; color: var(--text3); font-size: 13px; }
+.example-carousel { position: relative; background: var(--surface2); }
+.example-carousel img { width: 100%; max-height: 400px; object-fit: contain; display: block; background: var(--surface2); }
+.example-carousel-counter { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.7); color: var(--text); font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; backdrop-filter: blur(8px); pointer-events: none; font-family: 'JetBrains Mono', monospace; }
+.example-carousel-arrow { position: absolute; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border-radius: 50%; background: rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.12); color: white; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s; backdrop-filter: blur(8px); opacity: 0.7; z-index: 5; }
+.example-carousel:hover .example-carousel-arrow { opacity: 1; }
+.example-carousel-arrow:hover { background: rgba(79,140,255,0.7); border-color: var(--accent); transform: translateY(-50%) scale(1.1); }
+.example-carousel-arrow.left { left: 10px; }
+.example-carousel-arrow.right { right: 10px; }
+.example-carousel-arrow:active { transform: translateY(-50%) scale(0.95); }
