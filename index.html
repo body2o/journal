@@ -1,10 +1,14 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-
+<html lang="en" dir="ltr">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Body's Trades</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,&lt;svg xmlns=&#39;http://www.w3.org/2000/svg&#39; viewBox=&#39;0 0 100 100&#39;&gt;&lt;text y=&#39;.9em&#39; font-size=&#39;90&#39;&gt;%F0%9F%93%8A&lt;/text&gt;&lt;/svg&gt;">
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<meta name="description" content="Precision trading journal, performance dashboard, daily timeframe log, and chart library.">
+<meta property="og:title" content="Body's Trades">
+<meta property="og:description" content="Precision trading journal, performance dashboard, daily timeframe log, and chart library.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230E1015'/%3E%3Cpath d='M7 22l5.5-7 4.5 4 8-10' fill='none' stroke='%233B82F6' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="vendor/supabase-2.45.4.js"></script>
 
 <link rel="stylesheet" href="css/base.css">
@@ -19,104 +23,192 @@
 <link rel="stylesheet" href="css/examples.css">
 <link rel="stylesheet" href="css/polish.css">
 </head>
-<body style="">
+<body>
 
-<aside class="sidebar" id="sidebar">
-  <div class="logo"><div class="logo-text" data-text="Body&#39;sTrades">Body's<span>Trades</span></div></div>
+<aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+  <div class="logo">
+    <span class="logo-mark" aria-hidden="true">
+      <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+    </span>
+    <div class="logo-text" data-text="Body's Trades">Body's<span>Trades</span></div>
+  </div>
 
   <nav>
-    <div class="nav-section">MAIN</div>
-    <div class="nav-item active" id="nav-dashboard" role="button" tabindex="0" onclick="showPage(&#39;dashboard&#39;)"><span class="icon">🏠</span> Dashboard</div>
-    <div class="nav-item" id="nav-dailylog" role="button" tabindex="0" onclick="showPage(&#39;dailylog&#39;)"><span class="icon">📓</span> Journal</div>
-    <div class="nav-item" id="nav-tagfilter" role="button" tabindex="0" onclick="showPage(&#39;tagfilter&#39;)"><span class="icon">🏷️</span> Tag Filter</div>
-    <div class="nav-item" id="nav-examples" role="button" tabindex="0" onclick="showPage('examples')"><span class="icon">🖼️</span> Examples</div>
+    <div class="nav-section">Workspace</div>
+    <button type="button" class="nav-item active" id="nav-dashboard" onclick="showPage('dashboard')">
+      <span class="icon"><svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg></span>
+      <span>Dashboard</span>
+    </button>
+    <button type="button" class="nav-item" id="nav-dailylog" onclick="showPage('dailylog')">
+      <span class="icon"><svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h8"/><path d="M8 11h6"/></svg></span>
+      <span>Journal</span>
+    </button>
+    <button type="button" class="nav-item" id="nav-tagfilter" onclick="showPage('tagfilter')">
+      <span class="icon"><svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r="1" fill="currentColor" stroke="none"/></svg></span>
+      <span>Tag Filter</span>
+    </button>
+    <button type="button" class="nav-item" id="nav-examples" onclick="showPage('examples')">
+      <span class="icon"><svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg></span>
+      <span>Examples</span>
+    </button>
 
-    <div class="nav-item" id="nav-settings" role="button" tabindex="0" onclick="showPage('settings')"><span class="icon">⚙️</span> Settings</div>
+    <div class="nav-section">System</div>
+    <button type="button" class="nav-item" id="nav-settings" onclick="showPage('settings')">
+      <span class="icon"><svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></span>
+      <span>Settings</span>
+    </button>
   </nav>
 
   <div class="sync-indicator" id="syncIndicator">
     <div class="sync-dot" id="syncDot"></div>
     <span id="syncText">Not configured</span>
   </div>
-
-
 </aside>
 
-<canvas id="theme-fx-canvas" style="position:fixed;inset:0;pointer-events:none;z-index:9;opacity:0;transition:opacity 0.8s ease;"></canvas>
-<div class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()" title="Toggle sidebar">✕</div>
+<canvas id="theme-fx-canvas" style="position:fixed;inset:0;pointer-events:none;z-index:6;opacity:0;transition:opacity 0.5s ease;"></canvas>
+<button type="button" class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()" title="Toggle sidebar" aria-label="Toggle sidebar">
+  <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+</button>
 
-<main class="main" id="mainEl" style="">
+<main class="main" id="mainEl">
   <header class="topbar">
-    <div class="page-title" id="page-title">Dashboard <span>performance overview</span></div>
-    <div style="display:flex;align-items:center;gap:8px;">
-      <span style="font-size:11px;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:.6px;">Strategy</span>
-      <select id="strategy-switcher" onchange="switchStrategy(this.value)" style="background:var(--surface2);border:1px solid var(--border2);border-radius:8px;color:var(--text);padding:8px 28px 8px 10px;font-size:13px;font-family:inherit;font-weight:700;outline:none;cursor:pointer;max-width:180px;"></select>
-      <button class="btn btn-ghost btn-sm" onclick="openStrategyManager()" title="Manage strategies">Manage</button>
+    <div class="page-title" id="page-title">Dashboard <span>Performance overview</span></div>
+
+    <div class="topbar-strategy">
+      <span class="topbar-strategy-label">Strategy</span>
+      <select id="strategy-switcher" class="topbar-strategy-select" aria-label="Select strategy" onchange="switchStrategy(this.value)"></select>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="openStrategyManager()" title="Manage strategies">Manage</button>
     </div>
+
+    <div class="topbar-divider" aria-hidden="true"></div>
+
     <div class="bg-panel-wrap">
-      <button class="bg-picker-btn" onclick="toggleBgPanel()">🖼️ Banner</button>
+      <button type="button" class="bg-picker-btn" onclick="toggleBgPanel()" aria-label="Customize page banner">
+        <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+        Banner
+      </button>
       <div class="bg-panel" id="bgPanel">
-        <div class="bg-panel-title">🖼️ Page Banner</div>
-        <div style="margin-bottom:14px">
-          <label>Upload Image</label>
-          <div style="position: relative; background: var(--surface2); border: 1px solid var(--border2); border-radius: 8px; padding: 12px; text-align: center; cursor: pointer; font-size: 13px; color: var(--text3); font-weight: 600; transition: border-color 0.2s;" onclick="document.getElementById(&#39;bgFileInput&#39;).click()" onmouseover="this.style.borderColor=&#39;var(--accent)&#39;" onmouseout="this.style.borderColor=&#39;var(--border2)&#39;">📁 Click to choose image</div>
+        <div class="bg-panel-title">
+          <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+          Page Banner
         </div>
-        <div style="margin-bottom:14px">
-          <label>Banner Height</label>
+        <div class="panel-section">
+          <label>Custom Image</label>
+          <button type="button" class="banner-dropzone" style="width:100%" onclick="document.getElementById('bgFileInput').click()">
+            <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Upload banner image
+          </button>
+        </div>
+        <div class="panel-section">
+          <label for="bannerHeight">Banner Height</label>
           <div class="bg-opacity-wrap">
             <input type="range" id="bannerHeight" min="100" max="340" value="200" oninput="applyBannerHeight(this.value)">
             <span class="bg-opacity-val" id="bannerHeightVal">200px</span>
           </div>
         </div>
-        <div style="margin-bottom:6px">
+        <div class="panel-section" style="margin-bottom:4px">
           <label>Gradient Presets</label>
           <div class="bg-presets">
-            <div class="bg-preset-swatch" style="background:linear-gradient(135deg,#1a1040,#4f8cff,#a78bfa)" onclick="applyBgGradient(&#39;135deg,#1a1040,#4f8cff,#a78bfa&#39;)"></div>
-            <div class="bg-preset-swatch" style="background:linear-gradient(135deg,#0a2a1a,#00d68f,#22d3ee)" onclick="applyBgGradient(&#39;135deg,#0a2a1a,#00d68f,#22d3ee&#39;)"></div>
-            <div class="bg-preset-swatch" style="background:linear-gradient(135deg,#2a0a10,#ff4d6a,#fbbf24)" onclick="applyBgGradient(&#39;135deg,#2a0a10,#ff4d6a,#fbbf24&#39;)"></div>
-            <div class="bg-preset-swatch" style="background:linear-gradient(135deg,#1a0a2a,#a78bfa,#ec4899)" onclick="applyBgGradient(&#39;135deg,#1a0a2a,#a78bfa,#ec4899&#39;)"></div>
-            <div class="bg-preset-swatch" style="background:linear-gradient(135deg,#0a1a2a,#22d3ee,#4f8cff)" onclick="applyBgGradient(&#39;135deg,#0a1a2a,#22d3ee,#4f8cff&#39;)"></div>
-            <div class="bg-preset-swatch" style="background:linear-gradient(180deg,#8B4513,#D2691E,#DEB887)" onclick="applyBgGradient(&#39;180deg,#3a1a08,#8B4513,#D2691E&#39;)"></div>
+            <button type="button" class="bg-preset-swatch" aria-label="Cobalt gradient" style="background:linear-gradient(135deg,#0f172a,#2563eb,#6366f1)" onclick="applyBgGradient('135deg,#0f172a,#2563eb,#6366f1')"></button>
+            <button type="button" class="bg-preset-swatch" aria-label="Emerald gradient" style="background:linear-gradient(135deg,#06201a,#10b981,#06b6d4)" onclick="applyBgGradient('135deg,#06201a,#10b981,#06b6d4')"></button>
+            <button type="button" class="bg-preset-swatch" aria-label="Crimson gradient" style="background:linear-gradient(135deg,#240a12,#e11d48,#f59e0b)" onclick="applyBgGradient('135deg,#240a12,#e11d48,#f59e0b')"></button>
+            <button type="button" class="bg-preset-swatch" aria-label="Violet gradient" style="background:linear-gradient(135deg,#180c2e,#8b5cf6,#ec4899)" onclick="applyBgGradient('135deg,#180c2e,#8b5cf6,#ec4899')"></button>
+            <button type="button" class="bg-preset-swatch" aria-label="Slate ocean gradient" style="background:linear-gradient(135deg,#0b192c,#0284c7,#38bdf8)" onclick="applyBgGradient('135deg,#0b192c,#0284c7,#38bdf8')"></button>
+            <button type="button" class="bg-preset-swatch" aria-label="Bronze gradient" style="background:linear-gradient(135deg,#1e140c,#9a5b32,#d97706)" onclick="applyBgGradient('135deg,#1e140c,#9a5b32,#d97706')"></button>
           </div>
         </div>
-        <button class="bg-remove-btn" onclick="removeBg()">✕ Remove Banner</button>
-      </div>
-    </div>
-    <div class="theme-panel-wrap">
-      <button class="bg-picker-btn" onclick="toggleThemePanel()">🎨 Theme</button>
-      <div class="theme-panel" id="themePanel">
-        <div class="bg-panel-title" style="margin-bottom:10px">🎨 Theme Colors</div>
-        <label style="display:block;margin-bottom:8px">Presets</label>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px" id="themePresets"></div>
-        <div class="theme-pickers-grid" id="themePickersGrid" data-built="1"><div class="theme-color-row" onclick="document.getElementById(&#39;cp_bg&#39;).click()"><div class="theme-color-swatch" style="background:#060810"><input type="color" id="cp_bg" value="#060810" oninput="onPickerChange(&#39;--bg&#39;,this.value)" onchange="onPickerChange(&#39;--bg&#39;,this.value)"></div><span class="theme-color-label">Background</span></div><div class="theme-color-row" onclick="document.getElementById(&#39;cp_surface&#39;).click()"><div class="theme-color-swatch" style="background:#0d1017"><input type="color" id="cp_surface" value="#0d1017" oninput="onPickerChange(&#39;--surface&#39;,this.value)" onchange="onPickerChange(&#39;--surface&#39;,this.value)"></div><span class="theme-color-label">Surface</span></div><div class="theme-color-row" onclick="document.getElementById(&#39;cp_surface2&#39;).click()"><div class="theme-color-swatch" style="background:#131824"><input type="color" id="cp_surface2" value="#131824" oninput="onPickerChange(&#39;--surface2&#39;,this.value)" onchange="onPickerChange(&#39;--surface2&#39;,this.value)"></div><span class="theme-color-label">Surface 2</span></div><div class="theme-color-row" onclick="document.getElementById(&#39;cp_surface3&#39;).click()"><div class="theme-color-swatch" style="background:#1a2030"><input type="color" id="cp_surface3" value="#1a2030" oninput="onPickerChange(&#39;--surface3&#39;,this.value)" onchange="onPickerChange(&#39;--surface3&#39;,this.value)"></div><span class="theme-color-label">Surface 3</span></div><div class="theme-color-row" onclick="document.getElementById(&#39;cp_border&#39;).click()"><div class="theme-color-swatch" style="background:#1e2535"><input type="color" id="cp_border" value="#1e2535" oninput="onPickerChange(&#39;--border&#39;,this.value)" onchange="onPickerChange(&#39;--border&#39;,this.value)"></div><span class="theme-color-label">Border</span></div><div class="theme-color-row" onclick="document.getElementById(&#39;cp_border2&#39;).click()"><div class="theme-color-swatch" style="background:#273044"><input type="color" id="cp_border2" value="#273044" oninput="onPickerChange(&#39;--border2&#39;,this.value)" onchange="onPickerChange(&#39;--border2&#39;,this.value)"></div><span class="theme-color-label">Border 2</span></div><div class="theme-color-row" onclick="document.getElementById(&#39;cp_text&#39;).click()"><div class="theme-color-swatch" style="background:#e8eeff"><input type="color" id="cp_text" value="#e8eeff" oninput="onPickerChange(&#39;--text&#39;,this.value)" onchange="onPickerChange(&#39;--text&#39;,this.value)"></div><span class="theme-color-label">Text</span></div><div class="theme-color-row" onclick="document.getElementById(&#39;cp_text2&#39;).click()"><div class="theme-color-swatch" style="background:#7a88aa"><input type="color" id="cp_text2" value="#7a88aa" oninput="onPickerChange(&#39;--text2&#39;,this.value)" onchange="onPickerChange(&#39;--text2&#39;,this.value)"></div><span class="theme-color-label">Text Muted</span></div><div class="theme-color-row" onclick="document.getElementById(&#39;cp_text3&#39;).click()"><div class="theme-color-swatch" style="background:#445069"><input type="color" id="cp_text3" value="#445069" oninput="onPickerChange(&#39;--text3&#39;,this.value)" onchange="onPickerChange(&#39;--text3&#39;,this.value)"></div><span class="theme-color-label">Text Dim</span></div><div class="theme-color-row" onclick="document.getElementById(&#39;cp_accent&#39;).click()"><div class="theme-color-swatch" style="background:#4f8cff"><input type="color" id="cp_accent" value="#4f8cff" oninput="onPickerChange(&#39;--accent&#39;,this.value)" onchange="onPickerChange(&#39;--accent&#39;,this.value)"></div><span class="theme-color-label">Accent</span></div><div class="theme-color-row" onclick="document.getElementById(&#39;cp_accent2&#39;).click()"><div class="theme-color-swatch" style="background:#7aaeff"><input type="color" id="cp_accent2" value="#7aaeff" oninput="onPickerChange(&#39;--accent2&#39;,this.value)" onchange="onPickerChange(&#39;--accent2&#39;,this.value)"></div><span class="theme-color-label">Accent Light</span></div><div class="theme-color-row" onclick="document.getElementById(&#39;cp_green&#39;).click()"><div class="theme-color-swatch" style="background:#00d68f"><input type="color" id="cp_green" value="#00d68f" oninput="onPickerChange(&#39;--green&#39;,this.value)" onchange="onPickerChange(&#39;--green&#39;,this.value)"></div><span class="theme-color-label">Win / Profit</span></div><div class="theme-color-row" onclick="document.getElementById(&#39;cp_red&#39;).click()"><div class="theme-color-swatch" style="background:#ff4d6a"><input type="color" id="cp_red" value="#ff4d6a" oninput="onPickerChange(&#39;--red&#39;,this.value)" onchange="onPickerChange(&#39;--red&#39;,this.value)"></div><span class="theme-color-label">Loss</span></div><div class="theme-color-row" onclick="document.getElementById(&#39;cp_yellow&#39;).click()"><div class="theme-color-swatch" style="background:#fbbf24"><input type="color" id="cp_yellow" value="#fbbf24" oninput="onPickerChange(&#39;--yellow&#39;,this.value)" onchange="onPickerChange(&#39;--yellow&#39;,this.value)"></div><span class="theme-color-label">Yellow</span></div><div class="theme-color-row" onclick="document.getElementById(&#39;cp_cyan&#39;).click()"><div class="theme-color-swatch" style="background:#22d3ee"><input type="color" id="cp_cyan" value="#22d3ee" oninput="onPickerChange(&#39;--cyan&#39;,this.value)" onchange="onPickerChange(&#39;--cyan&#39;,this.value)"></div><span class="theme-color-label">Cyan</span></div><div class="theme-color-row" onclick="document.getElementById(&#39;cp_purple&#39;).click()"><div class="theme-color-swatch" style="background:#a78bfa"><input type="color" id="cp_purple" value="#a78bfa" oninput="onPickerChange(&#39;--purple&#39;,this.value)" onchange="onPickerChange(&#39;--purple&#39;,this.value)"></div><span class="theme-color-label">Purple</span></div></div>
-        <!-- Notes Font Size Slider -->
-        <div style="margin-top:16px;border-top:1px solid var(--border);padding-top:16px">
-          <label style="display:block;margin-bottom:8px">Notes Font Size</label>
-          <div style="display:flex;align-items:center;gap:10px">
-            <input type="range" id="notesFontSizeSlider" min="14" max="24" value="16" step="1" style="flex:1" oninput="updateNotesFontSize(this.value)">
-            <span id="notesFontSizeVal" style="font-size:12px;font-family:&#39;JetBrains Mono&#39;,monospace;color:var(--accent2);min-width:36px;text-align:right">16px</span>
-          </div>
-        </div>
-        <!-- Effects Toggle -->
-        <div style="margin-top:16px;border-top:1px solid var(--border);padding-top:16px">
-          <label style="display:block;margin-bottom:8px">🎬 Background Effects</label>
-          <div style="display:flex;gap:6px;flex-wrap:wrap">
-            <button class="theme-preset-chip" id="fxToggleBtn" onclick="toggleEffects()" style="background:var(--surface2);border-color:var(--border2);color:var(--text2)">✅ On</button>
-            <button class="theme-preset-chip" onclick="cycleEffect()" style="background:var(--surface2);border-color:var(--border2);color:var(--text2)">🔄 Cycle Effect</button>
-          </div>
-        </div>
-        <button class="bg-remove-btn" style="margin-top:10px" onclick="resetTheme();showToast(&#39;↩ Theme reset&#39;)">↩ Reset to Default</button>
+        <button type="button" class="bg-remove-btn" onclick="removeBg()">
+          <svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          Remove Banner
+        </button>
       </div>
     </div>
 
+    <div class="theme-panel-wrap">
+      <button type="button" class="bg-picker-btn" onclick="toggleThemePanel()" aria-label="Customize theme colors">
+        <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+        Theme
+      </button>
+      <div class="theme-panel" id="themePanel">
+        <div class="bg-panel-title">
+          <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg>
+          <span>Theme &amp; Appearance</span>
+          <span class="theme-active-badge" id="themeActiveBadge">Obsidian</span>
+        </div>
+
+        <div class="theme-section-head">
+          <label>Presets</label>
+          <span class="theme-section-hint">12 curated palettes</span>
+        </div>
+        <div class="theme-presets-grid" id="themePresets"></div>
+
+        <div class="panel-section-divider">
+          <div class="theme-section-head">
+            <label>Background Effects</label>
+            <button type="button" class="fx-toggle-pill" id="fxToggleBtn" onclick="toggleEffects()">Effects On</button>
+          </div>
+          <div class="fx-select-row">
+            <select id="fxEffectSelect" class="fx-effect-select" aria-label="Select background effect" onchange="selectEffect(this.value)">
+              <option value="">Match Theme (Auto)</option>
+              <option value="Obsidian">Starfield (Obsidian)</option>
+              <option value="Abyss">Ocean Bubbles (Abyss)</option>
+              <option value="Emerald">Jade Embers (Emerald)</option>
+              <option value="Crimson">Embers &amp; Lightning (Crimson)</option>
+              <option value="Sakura">Sakura Petals (Sakura)</option>
+              <option value="Nebula">Cosmic Wisps (Nebula)</option>
+              <option value="Desert">Desert Sand (Desert)</option>
+              <option value="Terminal">Matrix Rain (Terminal)</option>
+              <option value="Slate">Cyber Grid (Slate)</option>
+              <option value="Mocha">Warm Steam (Mocha)</option>
+              <option value="Snow">Snowfall (Arctic)</option>
+              <option value="Fireflies">Fireflies</option>
+              <option value="Rain">Rainstorm</option>
+              <option value="Fog">Ambient Fog</option>
+            </select>
+            <button type="button" class="theme-preset-chip fx-next-btn" onclick="cycleEffect()" title="Cycle to next effect" aria-label="Next effect">
+              <svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+              Next
+            </button>
+          </div>
+          <div class="fx-intensity-wrap">
+            <label for="fxIntensitySlider">Effect Intensity</label>
+            <div class="bg-opacity-wrap">
+              <input type="range" id="fxIntensitySlider" min="20" max="100" value="85" step="5" oninput="updateFxIntensity(this.value)">
+              <span id="fxIntensityVal" class="bg-opacity-val">85%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-section-divider">
+          <label for="notesFontSizeSlider" style="display:block;margin-bottom:8px">Notes Font Size</label>
+          <div class="bg-opacity-wrap">
+            <input type="range" id="notesFontSizeSlider" min="14" max="24" value="15" step="1" oninput="updateNotesFontSize(this.value)">
+            <span id="notesFontSizeVal" class="bg-opacity-val">15px</span>
+          </div>
+        </div>
+
+        <details class="panel-section-divider theme-tokens-details">
+          <summary class="theme-tokens-summary">
+            <span>Custom Color Tokens</span>
+            <svg class="ui-icon theme-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="theme-pickers-grid" id="themePickersGrid"></div>
+        </details>
+
+        <button type="button" class="bg-remove-btn" onclick="resetTheme();showToast('Theme reset to Obsidian')">
+          <svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+          Reset to Default
+        </button>
+      </div>
+    </div>
   </header>
 
   <div class="app-banner" id="appBanner" style="height: 200px;">
-    <img class="app-banner-img" id="bannerImg" src="" style="display: none;">
+    <img class="app-banner-img" id="bannerImg" src="" alt="Page banner" style="display: none;">
     <canvas class="app-banner-gradient" id="bannerGradient" style="display:none"></canvas>
     <div class="banner-controls">
-      <button class="banner-ctrl-btn" onclick="document.getElementById(&#39;bgFileInput&#39;).click()">🖼️ Change image</button>
-      <button class="banner-ctrl-btn" onclick="removeBg()">✕ Remove</button>
+      <button type="button" class="banner-ctrl-btn" onclick="document.getElementById('bgFileInput').click()">Change image</button>
+      <button type="button" class="banner-ctrl-btn" onclick="removeBg()">Remove</button>
       <input type="file" id="bgFileInput" accept="image/*" style="display:none" onchange="handleBgUpload(this)">
     </div>
   </div>
@@ -126,47 +218,63 @@
     <!-- DASHBOARD PAGE -->
     <div class="page active" id="page-dashboard">
       <div class="content">
-        <div class="stats-grid stats-grid-2" style="margin-bottom:16px;">
+        <div class="stats-grid stats-grid-2">
           <div class="stat-card">
-            <div class="stat-label">Win Rate</div>
+            <div class="stat-label">
+              <span>Win Rate</span>
+              <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+            </div>
             <div class="stat-value green" id="win-rate">0%</div>
             <div class="stat-sub" id="win-loss-text">0W / 0L</div>
             <div class="stat-sub" id="be-count-text" style="color:var(--text3);margin-top:2px;font-size:12px"></div>
           </div>
           <div class="stat-card">
-            <div class="stat-label">Avg Max Move</div>
+            <div class="stat-label">
+              <span>Avg Max Move</span>
+              <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </div>
             <div class="stat-value green" id="rr-ratio">0.00%</div>
-            <div class="stat-sub">max % reached after entry</div>
+            <div class="stat-sub">Maximum move reached after entry</div>
             <div class="stat-sub trading-tip" id="trading-tip"></div>
           </div>
         </div>
 
         <div class="charts-row charts-row-2">
-          <div class="card calendar-container">
+          <div class="card calendar-container" style="margin-bottom:0">
             <div class="calendar-header">
-              <button class="btn btn-ghost" onclick="changeMonth(-1)" style="padding:5px 14px;">← Prev</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="changeMonth(-1)" aria-label="Previous month">
+                <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+                Prev
+              </button>
               <div class="cal-month-title" id="cal-title"></div>
-              <button class="btn btn-ghost" onclick="changeMonth(1)" style="padding:5px 14px;">Next →</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="changeMonth(1)" aria-label="Next month">
+                Next
+                <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
             </div>
             <div class="calendar-wrapper">
               <div class="calendar-grid" id="cal-grid"><!-- rendered by renderCalendar() on init --></div>
             </div>
           </div>
-          <div class="card">
+
+          <div class="card" style="margin-bottom:0">
             <div class="card-header">
-              <div class="card-title">📅 Monthly Breakdown</div>
-              <select id="monthly-year-filter" onchange="renderMonthlyTable()" style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:6px 12px;font-size:13px;font-family:inherit;outline:none;cursor:pointer;"></select>
+              <div class="card-title">
+                <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
+                Monthly Breakdown
+              </div>
+              <select id="monthly-year-filter" aria-label="Filter year" onchange="renderMonthlyTable()" style="padding:5px 10px;font-size:12.5px;height:32px;cursor:pointer;"></select>
             </div>
             <div class="table-wrap">
-              <table style="width:100%;border-collapse:collapse;">
+              <table>
                 <thead><tr>
-                  <th class="monthly-th">📅 Month</th>
-                  <th class="monthly-th">⭐ Win Rate</th>
-                  <th class="monthly-th">📊 Total %</th>
-                  <th class="monthly-th"># Trades</th>
-                  <th class="monthly-th">✅ Wins</th>
-                  <th class="monthly-th">❌ Losses</th>
-                  <th class="monthly-th">⚖️ BE</th>
+                  <th class="monthly-th">Month</th>
+                  <th class="monthly-th">Win Rate</th>
+                  <th class="monthly-th num">Total %</th>
+                  <th class="monthly-th num">Trades</th>
+                  <th class="monthly-th num">Wins</th>
+                  <th class="monthly-th num">Losses</th>
+                  <th class="monthly-th num">BE</th>
                 </tr></thead>
                 <tbody id="monthly-rows"></tbody>
               </table>
@@ -174,59 +282,84 @@
           </div>
         </div>
 
-        <div class="stats-grid stats-grid-4" style="margin-top:4px;">
-          <div class="card"><div class="card-title" style="margin-bottom:14px">Top Symbols</div><div id="top-symbols"></div></div>
-          <div class="card"><div class="card-title" style="margin-bottom:14px">Session Performance</div><div id="session-stats"></div></div>
-          <div class="card"><div class="card-title" style="margin-bottom:14px">Key Metrics</div><div id="advanced-stats"></div></div>
-          <div class="card"><div class="card-title" style="margin-bottom:14px">🔥 Streaks</div><div id="streak-stats"></div></div>
+        <div class="stats-grid stats-grid-4">
+          <div class="card" style="margin-bottom:0">
+            <div class="card-title" style="margin-bottom:12px">
+              <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+              Top Symbols
+            </div>
+            <div id="top-symbols"></div>
+          </div>
+          <div class="card" style="margin-bottom:0">
+            <div class="card-title" style="margin-bottom:12px">
+              <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              Session Performance
+            </div>
+            <div id="session-stats"></div>
+          </div>
+          <div class="card" style="margin-bottom:0">
+            <div class="card-title" style="margin-bottom:12px">
+              <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              Key Metrics
+            </div>
+            <div id="advanced-stats"></div>
+          </div>
+          <div class="card" style="margin-bottom:0">
+            <div class="card-title" style="margin-bottom:12px">
+              <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+              Streaks
+            </div>
+            <div id="streak-stats"></div>
+          </div>
         </div>
-
       </div>
     </div>
 
     <!-- JOURNAL PAGE -->
     <div class="page" id="page-dailylog">
       <div class="jnl-wrap">
-
-        <!-- ── Date bar ── -->
         <div class="jnl-datebar">
-          <button class="jnl-nav-btn" onclick="navigateDay(-1)">←</button>
-          <div class="jnl-date-label" id="dailyLogDateDisplay" onclick="pickDailyDate()"></div>
-          <button class="jnl-nav-btn" onclick="navigateDay(1)">→</button>
-          <button class="jnl-today-btn" onclick="navigateDay(0,true)">Today</button>
+          <button type="button" class="jnl-nav-btn" onclick="navigateDay(-1)" aria-label="Previous day">
+            <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <button type="button" class="jnl-date-label" id="dailyLogDateDisplay" onclick="pickDailyDate()" aria-label="Choose date"></button>
+          <button type="button" class="jnl-nav-btn" onclick="navigateDay(1)" aria-label="Next day">
+            <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+          <button type="button" class="jnl-today-btn" onclick="navigateDay(0,true)">Today</button>
           <input type="date" id="dailyDatePicker" style="position:absolute;opacity:0;pointer-events:none;width:1px;height:1px" onchange="onDatePickerChange(this.value)">
-          <button class="btn btn-ghost" onclick="showPage('dashboard')" title="Go to Dashboard" style="font-size:13px;padding:5px 12px;display:flex;align-items:center;gap:5px;">📊 Dashboard</button><div style="flex:1"></div>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="showPage('dashboard')" title="Go to Dashboard">
+            <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+            Dashboard
+          </button>
+          <div style="flex:1"></div>
           <span id="logSaveStatus" class="jnl-save-status"></span>
-          <button class="jnl-save-btn" onclick="saveDailyLog()">Save</button>
-          <button class="jnl-del-btn" onclick="deleteCurrentLog()">Delete</button>
+          <button type="button" class="jnl-save-btn" onclick="saveDailyLog()">Save</button>
+          <button type="button" class="jnl-del-btn" onclick="deleteCurrentLog()">Delete</button>
         </div>
 
-        <!-- ── Two columns ── -->
         <div class="jnl-body">
-
-          <!-- LEFT: Quick stats + notes -->
           <div class="jnl-left">
-
-            <!-- Day summary pills -->
             <div class="jnl-summary-row">
               <div class="jnl-pill">
-                <span class="jnl-pill-val" id="day-trades-count">0</span>
                 <span class="jnl-pill-lbl">Trades</span>
+                <span class="jnl-pill-val" id="day-trades-count">0</span>
               </div>
               <div class="jnl-pill">
+                <span class="jnl-pill-lbl">Daily P&amp;L</span>
                 <span class="jnl-pill-val" id="day-total-pct">—</span>
-                <span class="jnl-pill-lbl">P&amp;L</span>
               </div>
-
+              <div class="jnl-pill">
+                <span class="jnl-pill-lbl">Rule Adherence</span>
+                <span class="jnl-pill-val" id="day-adherence-pct">—</span>
+              </div>
             </div>
 
-            <!-- Notes -->
             <div class="jnl-section">
-              <div class="jnl-section-label">Notes</div>
+              <div class="jnl-section-label">Session Notes</div>
               <textarea id="dayGeneralNotes" class="jnl-textarea" rows="4" placeholder="Mindset, market conditions, what you learned..." oninput="scheduleSaveLog()"></textarea>
             </div>
 
-            <!-- Timeframe Analysis -->
             <div class="jnl-section">
               <div class="jnl-section-label">Timeframe Analysis</div>
               <div class="jnl-tf-tabs" id="tfTabs"></div>
@@ -235,49 +368,88 @@
                 <textarea class="tf-comment-box jnl-tf-text" id="tfCommentBox" placeholder="Structure, key levels, bias, confluences..." oninput="saveTfComment()"></textarea>
               </div>
             </div>
-
           </div>
 
-          <!-- RIGHT: Add trade + list -->
           <div class="jnl-right">
-
             <div class="jnl-section">
-              <div class="jnl-section-label" style="margin-bottom:12px">Trades</div>
+              <div class="jnl-section-label">Trades</div>
 
-              <!-- Compact add form (always visible) -->
               <div class="jnl-add-form" id="inlineTradeForm">
                 <div class="jnl-form-row">
-                  <input type="text" id="it-symbol" class="jnl-input jnl-symbol-input" placeholder="Symbol" autocomplete="off" oninput="this.value=this.value.toUpperCase()" onkeydown="if(event.key===&#39;Enter&#39;)document.getElementById(&#39;it-pct&#39;).focus()">
+                  <input type="text" id="it-symbol" class="jnl-input jnl-symbol-input" placeholder="Symbol (e.g. EURUSD)" autocomplete="off" oninput="this.value=this.value.toUpperCase()" onkeydown="if(event.key==='Enter')document.getElementById('it-pct').focus()">
                   <div class="jnl-dir-toggle">
-                    <button id="it-long-btn" class="jnl-dir long active" onclick="setInlineDir(&#39;Long&#39;)">▲ Long</button>
-                    <button id="it-short-btn" class="jnl-dir short" onclick="setInlineDir(&#39;Short&#39;)">▼ Short</button>
+                    <button type="button" id="it-long-btn" class="jnl-dir long active" onclick="setInlineDir('Long')">
+                      <svg class="ui-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+                      Long
+                    </button>
+                    <button type="button" id="it-short-btn" class="jnl-dir short" onclick="setInlineDir('Short')">
+                      <svg class="ui-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="7" y1="7" x2="17" y2="17"/><polyline points="17 7 17 17 7 17"/></svg>
+                      Short
+                    </button>
                   </div>
                 </div>
                 <div class="jnl-form-row">
-                  <input type="number" id="it-pct" class="jnl-input" placeholder="Result %" step="any" onkeydown="if(event.key===&#39;Enter&#39;)saveInlineTrade()">
-                  <input type="number" id="it-rr" class="jnl-input" placeholder="Max % reached" step="any" onkeydown="if(event.key===&#39;Enter&#39;)saveInlineTrade()">
-                  <select id="it-session" class="jnl-input jnl-select">
+                  <input type="number" id="it-pct" class="jnl-input" placeholder="Result %" step="any" onkeydown="if(event.key==='Enter')saveInlineTrade()">
+                  <input type="number" id="it-rr" class="jnl-input" placeholder="Max % reached" step="any" onkeydown="if(event.key==='Enter')saveInlineTrade()">
+                  <select id="it-session" class="jnl-input jnl-select" aria-label="Trading session">
                     <option value="Asia">Asia</option>
                     <option value="London">London</option>
-                    <option value="New York" selected="">New York</option>
+                    <option value="New York" selected>New York</option>
                     <option value="Overlap">Overlap</option>
                   </select>
                 </div>
                 <div class="jnl-form-row">
-                  <input type="text" id="it-notes" class="jnl-input" placeholder="Notes (optional)" onkeydown="if(event.key===&#39;Enter&#39;)saveInlineTrade()">
-                  <button class="jnl-add-btn" onclick="saveInlineTrade()">+ Add</button>
+                  <input type="text" id="it-notes" class="jnl-input" placeholder="Notes (optional)" onkeydown="if(event.key==='Enter')saveInlineTrade()">
+                  <button type="button" class="jnl-add-btn" onclick="saveInlineTrade()">
+                    <svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    Add
+                  </button>
                 </div>
-                <!-- Quick tag picker -->
                 <div id="it-tag-picker-row" style="display:flex;flex-direction:column;gap:6px;">
                   <div id="it-selected-tags" style="display:none;flex-wrap:wrap;gap:5px;"></div>
                   <div id="it-tag-quick-chips" style="display:flex;flex-wrap:wrap;gap:6px;min-height:16px;"></div>
                 </div>
+
+                <div class="checklist-panel" id="it-checklist-box">
+                  <div class="checklist-header">
+                    <div class="checklist-title">
+                      <svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></svg>
+                      <span>Pre-Trade Checklist</span>
+                    </div>
+                    <span class="checklist-score disc-none" id="it-checklist-score">0 / 5 · Unscored</span>
+                  </div>
+                  <div class="checklist-bar-track"><div class="checklist-bar-fill" id="it-checklist-bar" style="width:0%"></div></div>
+                  <div class="checklist-list" id="it-checklist-list"></div>
+                  <div class="checklist-footer">
+                    <button type="button" class="checklist-link-btn" onclick="checkAllInlineRules()">Check all</button>
+                    <button type="button" class="checklist-link-btn" onclick="clearInlineRules()">Clear</button>
+                    <button type="button" class="checklist-link-btn" onclick="markInlineZeroAdherence()" title="Explicitly record 0% rule adherence for an impulsive trade">Log 0%</button>
+                    <button type="button" class="checklist-link-btn checklist-edit-btn" onclick="openRulesEditorModal()">Edit Rules</button>
+                  </div>
+                </div>
+
+                <div class="emotion-panel" id="it-emotions-box">
+                  <div class="emotion-header">
+                    <div class="checklist-title">
+                      <svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/></svg>
+                      <span>Mindset &amp; Emotions</span>
+                    </div>
+                    <button type="button" class="checklist-link-btn" onclick="toggleCustomEmotionAdder('it')">+ Custom</button>
+                  </div>
+                  <div class="emotion-custom-row" id="it-custom-emo-row">
+                    <input type="text" id="it-custom-emo-input" class="jnl-input" placeholder="e.g. Greedy, Tunnel Vision" maxlength="28" onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomEmotion('it');}">
+                    <select id="it-custom-emo-group" class="jnl-input jnl-select" aria-label="Mindset category">
+                      <option value="constructive">Constructive</option>
+                      <option value="risk">Risk</option>
+                    </select>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="addCustomEmotion('it')">Add</button>
+                  </div>
+                  <div class="emotion-groups" id="it-emotions-grid"></div>
+                </div>
               </div>
 
-              <!-- Trades list -->
               <div class="day-trades-list" id="dayTradesList"></div>
             </div>
-
           </div>
         </div>
       </div>
@@ -286,202 +458,489 @@
     <!-- TAG FILTER PAGE -->
     <div class="page" id="page-tagfilter">
       <div class="filter-page-wrap">
-
-        <!-- Tag Manager Row -->
-        <div class="card" style="margin-bottom:20px;">
+        <div class="card">
           <div class="card-header" style="margin-bottom:14px;">
-            <div class="card-title">🏷️ Manage Tags</div>
+            <div class="card-title">
+              <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r="1" fill="currentColor" stroke="none"/></svg>
+              Manage Tags
+            </div>
             <div style="display:flex;gap:8px;align-items:center;">
-              <input id="new-tag-input" class="jnl-input" style="width:180px;font-size:13px;" placeholder="New tag name..." onkeydown="if(event.key==='Enter')addGlobalTag()">
-              <button class="btn btn-primary btn-sm" onclick="addGlobalTag()">+ Add Tag</button>
+              <input id="new-tag-input" class="jnl-input" style="width:190px;" placeholder="New tag name..." onkeydown="if(event.key==='Enter')addGlobalTag()">
+              <button type="button" class="btn btn-primary btn-sm" onclick="addGlobalTag()">
+                <svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Add Tag
+              </button>
             </div>
           </div>
-          <div id="global-tag-chips" style="display:flex;flex-wrap:wrap;gap:8px;min-height:32px;"></div>
-    </div>
+          <div id="global-tag-chips" style="display:flex;flex-wrap:wrap;gap:8px;min-height:28px;"></div>
+        </div>
 
-    <!-- ── Filter Stats Row ── -->
-    <div class="filter-stat-grid">
-      <div class="filter-stat-card"><div class="filter-stat-label">Trades</div><div class="filter-stat-val" id="fstat-count">0</div></div>
-      <div class="filter-stat-card"><div class="filter-stat-label">Win Rate</div><div class="filter-stat-val" id="fstat-wr">—</div><div class="filter-stat-bar"><div class="filter-stat-bar-fill" id="fstat-wr-bar" style="width:0%"></div></div></div>
-      <div class="filter-stat-card"><div class="filter-stat-label">Avg Max %</div><div class="filter-stat-val" id="fstat-rr">—</div></div>
-      <div class="filter-stat-card"><div class="filter-stat-label">Total P&amp;L</div><div class="filter-stat-val" id="fstat-pnl">—</div></div>
-    </div>
+        <div class="filter-stat-grid">
+          <div class="filter-stat-card"><div class="filter-stat-label">Trades</div><div class="filter-stat-val" id="fstat-count">0</div></div>
+          <div class="filter-stat-card"><div class="filter-stat-label">Win Rate</div><div class="filter-stat-val" id="fstat-wr">—</div><div class="filter-stat-bar"><div class="filter-stat-bar-fill" id="fstat-wr-bar" style="width:0%"></div></div></div>
+          <div class="filter-stat-card"><div class="filter-stat-label">Avg Max %</div><div class="filter-stat-val" id="fstat-rr">—</div></div>
+          <div class="filter-stat-card"><div class="filter-stat-label">Total P&amp;L</div><div class="filter-stat-val" id="fstat-pnl">—</div></div>
+        </div>
 
-    <!-- Filter Tag Buttons -->
-    <div class="card" style="margin-bottom:16px;">
-      <div class="card-header" style="margin-bottom:10px;">
-        <div class="card-title" style="font-size:14px;">🔍 Filter by Tags</div>
-        <div style="display:flex;gap:6px;align-items:center;">
-          <button id="filter-mode-any" class="btn btn-sm btn-primary" onclick="setFilterMode('any')">Match Any</button>
-          <button id="filter-mode-all" class="btn btn-sm btn-ghost" onclick="setFilterMode('all')">Match All</button>
+        <div class="card" id="discipline-review-card">
+          <div class="card-header" style="margin-bottom:14px;flex-wrap:wrap;">
+            <div class="card-title">
+              <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+              Discipline &amp; Psychology Review
+            </div>
+            <span class="disc-review-hint">Click any adherence bucket or mindset row to filter trades below</span>
+          </div>
+          <div class="discipline-review-grid" id="disc-adherence-summary"></div>
+          <div class="table-wrap" style="margin-top:14px;">
+            <table>
+              <thead><tr>
+                <th>Mindset</th>
+                <th>Category</th>
+                <th class="num">Trades</th>
+                <th class="num">Win Rate</th>
+                <th class="num">Total P&amp;L</th>
+                <th class="num">Avg %</th>
+              </tr></thead>
+              <tbody id="disc-emotion-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header" style="margin-bottom:12px;flex-wrap:wrap;">
+            <div class="card-title">
+              <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              Filter Trades
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="filter-clear-btn" class="btn btn-ghost btn-sm" style="display:none;" onclick="clearAllReviewFilters()">Clear Filters</button>
+              <div class="segmented-control" role="group" aria-label="Tag match mode">
+                <button type="button" id="filter-mode-any" class="btn btn-sm btn-primary" onclick="setFilterMode('any')">Match Any</button>
+                <button type="button" id="filter-mode-all" class="btn btn-sm btn-ghost" onclick="setFilterMode('all')">Match All</button>
+              </div>
+            </div>
+          </div>
+          <div class="filter-subrow">
+            <span class="filter-sublabel">Setup Tags</span>
+            <div id="filter-tag-buttons" style="display:flex;flex-wrap:wrap;gap:8px;min-height:24px;"></div>
+          </div>
+          <div class="filter-subrow">
+            <span class="filter-sublabel">Rule Adherence</span>
+            <div id="filter-adherence-buttons" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+          </div>
+          <div class="filter-subrow" style="margin-bottom:0;padding-bottom:0;border-bottom:none;">
+            <span class="filter-sublabel">Mindset</span>
+            <div id="filter-emotion-buttons" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="margin-bottom:12px;" id="filter-list-title">All Trades (0)</div>
+          <div id="filter-trades-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="margin-bottom:12px;">
+            <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            Tag Breakdown
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr>
+                <th>Tag</th>
+                <th class="num">Trades</th>
+                <th class="num">Win Rate</th>
+                <th class="num">Wins</th>
+                <th class="num">Losses</th>
+                <th class="num">Avg Max %</th>
+                <th class="num">P&amp;L</th>
+              </tr></thead>
+              <tbody id="tag-breakdown-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:0">
+          <div class="card-header" style="margin-bottom:14px;flex-wrap:wrap;">
+            <div class="card-title">
+              <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              Top Tag Combos
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <label for="combo-min-size">Min combo size</label>
+              <select id="combo-min-size" onchange="renderTagCombos()" style="padding:5px 10px;font-size:12.5px;height:32px;cursor:pointer;">
+                <option value="2" selected>2 tags</option>
+                <option value="3">3 tags</option>
+                <option value="4">4 tags</option>
+              </select>
+              <label for="combo-min-trades">Min trades</label>
+              <select id="combo-min-trades" onchange="renderTagCombos()" style="padding:5px 10px;font-size:12.5px;height:32px;cursor:pointer;">
+                <option value="1" selected>1+</option>
+                <option value="2">2+</option>
+                <option value="3">3+</option>
+                <option value="5">5+</option>
+              </select>
+            </div>
+          </div>
+          <div id="tag-combos-container"></div>
         </div>
       </div>
-      <div id="filter-tag-buttons" style="display:flex;flex-wrap:wrap;gap:8px;min-height:32px;"></div>
     </div>
-
-    <!-- Filtered Trades -->
-    <div class="card" style="margin-bottom:20px;">
-      <div class="card-title" style="margin-bottom:10px;font-size:14px;" id="filter-list-title">All Trades (0)</div>
-      <div id="filter-trades-list"></div>
-    </div>
-
-    <!-- Tag Breakdown Table -->
-    <div class="card">
-      <div class="card-title" style="margin-bottom:10px;font-size:14px;">📊 Tag Breakdown</div>
-      <table style="width:100%;border-collapse:collapse;font-size:13px;">
-        <thead><tr style="color:var(--text3);font-size:11px;text-transform:uppercase;letter-spacing:0.5px;">
-          <th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--border);">Tag</th>
-          <th style="text-align:center;padding:6px 8px;border-bottom:1px solid var(--border);">Trades</th>
-          <th style="text-align:center;padding:6px 8px;border-bottom:1px solid var(--border);">Win Rate</th>
-          <th style="text-align:center;padding:6px 8px;border-bottom:1px solid var(--border);">Wins</th>
-          <th style="text-align:center;padding:6px 8px;border-bottom:1px solid var(--border);">Losses</th>
-          <th style="text-align:center;padding:6px 8px;border-bottom:1px solid var(--border);">Avg Max %</th>
-          <th style="text-align:center;padding:6px 8px;border-bottom:1px solid var(--border);">P&amp;L</th>
-        </tr></thead>
-        <tbody id="tag-breakdown-tbody"></tbody>
-      </table>
-    </div>
-
-    <!-- Tag Combos Card -->
-    <div class="card" style="margin-top:20px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
-        <div class="card-title" style="font-size:14px;">🔗 Top Tag Combos</div>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <label style="font-size:12px;color:var(--text3);font-weight:600;">Min combo size:</label>
-          <select id="combo-min-size" onchange="renderTagCombos()" style="background:var(--surface2);border:1px solid var(--border);border-radius:7px;color:var(--text);padding:5px 10px;font-size:12px;font-family:inherit;outline:none;cursor:pointer;">
-            <option value="2" selected>2 tags</option>
-            <option value="3">3 tags</option>
-            <option value="4">4 tags</option>
-          </select>
-          <label style="font-size:12px;color:var(--text3);font-weight:600;">Min trades:</label>
-          <select id="combo-min-trades" onchange="renderTagCombos()" style="background:var(--surface2);border:1px solid var(--border);border-radius:7px;color:var(--text);padding:5px 10px;font-size:12px;font-family:inherit;outline:none;cursor:pointer;">
-            <option value="1" selected>1+</option>
-            <option value="2">2+</option>
-            <option value="3">3+</option>
-            <option value="5">5+</option>
-          </select>
-        </div>
-      </div>
-      <div id="tag-combos-container"></div>
-    </div>
-
-  </div>
-</div>
 
     <!-- EXAMPLES PAGE -->
     <div class="page" id="page-examples">
-      <div style="padding:28px 32px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px;">
-          <div style="font-size:23px;font-weight:800;">🖼️ Trade Examples</div>
+      <div class="examples-page-wrap">
+        <div class="examples-toolbar">
+          <div class="section-heading">
+            <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+            Trade Examples
+          </div>
           <div style="display:flex;gap:8px;align-items:center;">
-            <select id="examples-filter" onchange="renderExamplesPage()" style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:7px 12px;font-size:13px;font-family:inherit;outline:none;cursor:pointer;">
+            <select id="examples-filter" aria-label="Filter trade examples" onchange="renderExamplesPage()" style="padding:6px 12px;font-size:13px;height:34px;cursor:pointer;">
               <option value="all">All Trades with Charts</option>
               <option value="wins">Wins Only</option>
               <option value="losses">Losses Only</option>
             </select>
           </div>
         </div>
-        <div id="examples-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(420px,100%),1fr));gap:20px;"></div>
-        <div id="examples-empty" style="display:none;text-align:center;padding:80px 20px;color:var(--text3);">
-          <div style="font-size:48px;margin-bottom:16px;">🖼️</div>
-          <div style="font-size:18px;font-weight:700;margin-bottom:8px;">No trade examples yet</div>
-          <div style="font-size:14px;">Upload chart images when logging trades to build your examples library.</div>
+        <div id="examples-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(420px,100%),1fr));gap:18px;"></div>
+        <div id="examples-empty" style="display:none;text-align:center;padding:72px 20px;color:var(--text3);">
+          <div class="example-empty-icon">
+            <svg class="ui-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+          </div>
+          <div style="font-size:16px;font-weight:600;color:var(--text);margin-bottom:6px;">No trade examples yet</div>
+          <div style="font-size:13.5px;max-width:42ch;margin:0 auto;">Attach chart screenshots when logging trades or link timeframe markups from the Journal to build your visual library.</div>
         </div>
       </div>
     </div>
 
     <!-- SETTINGS PAGE -->
     <div class="page" id="page-settings">
-      <div style="padding:28px 32px;">
-        <div style="font-size:23px;font-weight:800;margin-bottom:24px;">⚙️ Settings</div>
+      <div class="settings-page-wrap">
+        <div class="settings-grid">
 
-        <div class="card" style="max-width:600px;margin-top:0">
-          <div class="card-title" style="margin-bottom:20px">☁️ Supabase Connection</div>
-          <div class="form-group">
-            <label>Supabase URL</label>
-            <input type="text" id="sb-url" placeholder="https://xxxx.supabase.co" style="font-size:13px">
-          </div>
-          <div class="form-group">
-            <label>Supabase Anon Key</label>
-            <input type="password" id="sb-key" placeholder="eyJhbGc..." style="font-size:13px">
-          </div>
-          <div style="display:flex;gap:10px;margin-top:8px;flex-wrap:wrap;">
-            <button class="btn btn-primary" onclick="saveSupabaseConfig()">💾 Save &amp; Connect</button>
-            <button class="btn btn-ghost" onclick="testSupabaseConnection()">🔌 Test Connection</button>
-            <button class="btn btn-ghost" onclick="clearSupabaseConfig()">🗑️ Remove Keys</button>
-          </div>
-          <div style="margin-top:10px;font-size:12px;color:var(--text3);line-height:1.6">Your keys are saved only in this browser (localStorage) — they're remembered automatically next time you open the app, and are never sent anywhere except directly to your own Supabase project.</div>
-          <div id="sb-status" style="margin-top:14px;font-size:13px;color:var(--text3)"></div>
-        </div>
-
-        <div class="card" style="max-width:600px;margin-top:0">
-          <div class="card-title" style="margin-bottom:20px">☁️ Sync Data</div>
-          <p style="font-size:14px;color:var(--text2);margin-bottom:16px;line-height:1.6">Your data syncs automatically to the cloud whenever you make a change.</p>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;">
-            <button class="btn btn-primary" onclick="syncToSupabase()">⬆️ Force Push</button>
-            <button class="btn btn-ghost" onclick="pullFromSupabase()">⬇️ Pull from Cloud</button>
-          </div>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;">
-            <button class="btn btn-ghost" onclick="cleanupOrphanCloudImages()" title="Delete cloud images that no trade or journal entry uses any more">🧹 Clean orphaned cloud images</button>
-          </div>
-          <div id="sync-log" style="margin-top:14px;font-size:13px;color:var(--text3);line-height:1.8;"></div>
-        </div>
-
-
-        <div class="card settings-card">
-          <div class="card-title">💾 Backup &amp; Storage</div>
-          <div id="storage-meter" class="storage-meter"></div>
-          <label class="check-row"><input type="checkbox" id="backup-with-images" checked> Include chart images</label>
-          <div class="btn-row">
-            <button class="btn btn-primary" id="btn-export-all" onclick="exportAllData()">⬇️ Download backup</button>
-            <button class="btn btn-ghost" onclick="chooseImportFile()">⬆️ Import file</button>
-            <button class="btn btn-ghost" id="btn-export-cloud" onclick="exportCloudData()" title="Download a copy directly from Supabase">☁️ Cloud copy</button>
-          </div>
-          <input type="file" id="import-file" accept="application/json,.json" style="display:none" onchange="handleImportFile(this)">
-          <div class="backup-last" id="backup-last"></div>
-          <div class="backup-section-divider">
-            <div class="backup-subhead">
-              <span>🛟 Safety Copies</span>
-              <button class="btn btn-ghost btn-sm btn-danger-ghost" id="btn-clear-copies" onclick="deleteAllSafetyCopies()">Clear</button>
+          <div class="card settings-card gdrive-card" style="grid-column: 1 / -1;">
+            <div class="backup-card-head">
+              <div>
+                <div class="card-title" style="margin-bottom:4px;">
+                  <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2L2 19.5h6l10-17.5z"/><path d="M8.5 13.5L14 22h8l-5.5-8.5z"/><path d="M2 19.5l3.5-6 5.5 6z"/></svg>
+                  Google Drive Sync
+                </div>
+                <p class="backup-lead">Sync your trading journal and chart screenshots into a dedicated <code>Body's Trades Sync</code> folder on your Google Drive (15 GB free with your Google account). This app can only access files it creates.</p>
+              </div>
+              <div class="backup-last stale" id="gdrive-status-pill">Not connected</div>
             </div>
-            <div id="snapshot-list" class="snap-list"></div>
-          </div>
-        </div>
 
-        <div class="card" style="max-width:600px;margin-top:0">
-          <div class="card-title" style="margin-bottom:20px">⚖️ Breakeven Threshold</div>
-          <p style="font-size:14px;color:var(--text2);margin-bottom:14px;line-height:1.6">A trade whose result is smaller than this (in %, positive or negative) is counted as Breakeven (BE) instead of a win or loss. Different markets need different values.</p>
-          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-            <input type="number" id="be-threshold" min="0" max="100" step="0.01" value="0.1" style="width:110px;font-size:13px">
-            <span style="color:var(--text3);font-size:13px">%</span>
-            <button class="btn btn-primary" onclick="saveBeThreshold()">💾 Save</button>
-            <button class="btn btn-ghost" onclick="recalcAllResults()" title="Re-classify all existing trades with the saved threshold">🔄 Re-classify existing trades</button>
-          </div>
-        </div>
+            <div id="gdrive-auth-box" class="gdrive-auth-box">
+              <div class="gdrive-auth-info">
+                <div class="gdrive-auth-title">Connect your Google account</div>
+                <p class="gdrive-auth-desc">Sign in to upload your strategies, trades, checklists, emotion tags, daily logs, and chart screenshots to Google Drive or restore them on another device.</p>
+                <p id="gdrive-reconnect-note" class="gdrive-reconnect-note" style="display:none;">For your security, Google Drive access tokens stay in memory only. Click below to reconnect your Google Drive session.</p>
+              </div>
+              <button type="button" id="btn-gdrive-signin" class="gsi-material-button" onclick="GoogleDriveSync.signIn()">
+                <div class="gsi-material-button-state"></div>
+                <div class="gsi-material-button-content-wrapper">
+                  <div class="gsi-material-button-icon">
+                    <svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" style="display: block;">
+                      <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path>
+                      <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path>
+                      <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path>
+                      <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path>
+                      <path fill="none" d="M0 0h48v48H0z"></path>
+                    </svg>
+                  </div>
+                  <span class="gsi-material-button-contents">Sign in with Google</span>
+                  <span style="display: none;">Sign in with Google</span>
+                </div>
+              </button>
+            </div>
 
-        <div class="card" style="max-width:600px;margin-top:0">
-          <div class="card-title" style="margin-bottom:20px">⚠️ Danger Zone</div>
-          <button class="btn" style="background:var(--red-bg);color:var(--red);border:1px solid var(--red)" onclick="clearAllData()">🗑️ Clear All Local Data</button>
+            <div id="gdrive-connected-box" class="gdrive-connected-box" style="display:none;">
+              <div class="gdrive-account-bar">
+                <div class="gdrive-user">
+                  <div class="gdrive-avatar" id="gdrive-user-avatar">G</div>
+                  <div class="gdrive-user-meta">
+                    <div class="gdrive-user-name" id="gdrive-user-name">Google Account</div>
+                    <div class="gdrive-user-email" id="gdrive-user-email"></div>
+                  </div>
+                </div>
+                <div class="gdrive-account-actions">
+                  <span id="gdrive-live-state" class="gdrive-live-state" style="display:none;"></span>
+                  <button type="button" id="btn-gdrive-signout" class="btn btn-ghost btn-sm" onclick="GoogleDriveSync.signOut()">Sign Out</button>
+                </div>
+              </div>
+
+              <div class="gdrive-remote-meta" id="gdrive-remote-meta">Checking Google Drive…</div>
+
+              <div class="btn-row" style="margin-top:12px;">
+                <button type="button" id="btn-gdrive-push" class="btn btn-primary" onclick="GoogleDriveSync.pushToDrive()">
+                  <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  Push to Drive
+                </button>
+                <button type="button" id="btn-gdrive-pull" class="btn btn-ghost" onclick="GoogleDriveSync.pullFromDrive()">
+                  <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  Pull from Drive
+                </button>
+                <button type="button" id="btn-gdrive-refresh" class="btn btn-ghost" onclick="GoogleDriveSync.refreshStatus(false)">
+                  <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+                  Refresh Status
+                </button>
+                <button type="button" id="btn-gdrive-clean" class="btn btn-ghost btn-danger-ghost" onclick="GoogleDriveSync.cleanupOrphanImages()" title="Delete chart screenshots in Google Drive that are no longer used by any trade or journal day">
+                  <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                  Clean Unused Drive Images
+                </button>
+              </div>
+              <div id="gdrive-sync-log" class="gdrive-sync-log"></div>
+            </div>
+          </div>
+
+          <div class="card settings-card localfolder-card" style="grid-column: 1 / -1;">
+            <div class="backup-card-head">
+              <div>
+                <div class="card-title" style="margin-bottom:4px;">
+                  <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>
+                  Local Folder Sync
+                </div>
+                <p class="backup-lead">Save <code>journal-data.json</code> and your <code>images/</code> chart screenshots directly into a real folder on your computer — no browser storage limit (uses your hard drive space).</p>
+              </div>
+              <div class="backup-last stale" id="localfolder-status-pill">Not connected</div>
+            </div>
+
+            <div id="localfolder-disconnected-box" class="gdrive-auth-box">
+              <div class="gdrive-auth-info">
+                <div class="gdrive-auth-title">Choose a folder on your computer</div>
+                <p class="gdrive-auth-desc">Pick any folder on your PC or Mac (such as <code>Documents/Bodys-Trades</code>). Every trade, journal day, and chart screenshot can auto-save directly to disk with zero browser cap.</p>
+                <p id="localfolder-support-note" class="gdrive-reconnect-note" style="display:none;"></p>
+              </div>
+              <button type="button" id="btn-lf-choose" class="btn btn-primary" onclick="LocalFolderSync.chooseFolder()">
+                <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>
+                Choose Local Folder
+              </button>
+            </div>
+
+            <div id="localfolder-reconnect-box" class="gdrive-auth-box" style="display:none;">
+              <div class="gdrive-auth-info">
+                <div class="gdrive-auth-title">Reconnect saved folder: <span id="localfolder-reconnect-name">Saved folder</span></div>
+                <p class="gdrive-auth-desc">For security, browsers ask you to confirm folder access once after a page reload. Click Reconnect to resume saving directly to your hard drive.</p>
+              </div>
+              <div class="btn-row" style="margin-top:0;">
+                <button type="button" id="btn-lf-reconnect" class="btn btn-primary" onclick="LocalFolderSync.reconnectFolder()">Reconnect Folder</button>
+                <button type="button" class="btn btn-ghost" onclick="LocalFolderSync.chooseFolder()">Change Folder</button>
+                <button type="button" class="btn btn-ghost btn-danger-ghost" onclick="LocalFolderSync.disconnectFolder()">Disconnect</button>
+              </div>
+            </div>
+
+            <div id="localfolder-connected-box" class="gdrive-connected-box" style="display:none;">
+              <div class="gdrive-account-bar">
+                <div class="gdrive-user">
+                  <div class="gdrive-avatar localfolder-icon-badge" aria-hidden="true">
+                    <svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>
+                  </div>
+                  <div class="gdrive-user-meta">
+                    <div class="gdrive-user-name" id="localfolder-name">Local Folder</div>
+                    <div class="gdrive-user-email">Direct disk storage · No browser quota limit</div>
+                  </div>
+                </div>
+                <div class="gdrive-account-actions">
+                  <span id="localfolder-live-state" class="gdrive-live-state" style="display:none;"></span>
+                  <button type="button" id="btn-lf-change" class="btn btn-ghost btn-sm" onclick="LocalFolderSync.chooseFolder()">Change Folder</button>
+                  <button type="button" id="btn-lf-disconnect" class="btn btn-ghost btn-sm btn-danger-ghost" onclick="LocalFolderSync.disconnectFolder()">Disconnect</button>
+                </div>
+              </div>
+
+              <div class="gdrive-remote-meta" id="localfolder-meta">Inspecting folder…</div>
+
+              <label class="check-row" style="margin-top:11px;">
+                <input type="checkbox" id="localfolder-autosave-toggle" checked onchange="LocalFolderSync.setAutoSaveEnabled(this.checked)">
+                <span>Auto-save edits to this folder automatically <i>(writes journal-data.json and new screenshots on every change)</i></span>
+              </label>
+
+              <div class="btn-row" style="margin-top:12px;">
+                <button type="button" id="btn-lf-save" class="btn btn-primary" onclick="LocalFolderSync.saveNow({ silent: false })">
+                  <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                  Save to Folder Now
+                </button>
+                <button type="button" id="btn-lf-load" class="btn btn-ghost" onclick="LocalFolderSync.loadFromFolder()">
+                  <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  Load from Folder
+                </button>
+                <button type="button" id="btn-lf-free-cache" class="btn btn-ghost" onclick="LocalFolderSync.freeBrowserImageCache()" title="Sync all images to your local folder first, then clear duplicate copies from browser storage so screenshots load straight from disk">
+                  <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                  Free Browser Image Cache
+                </button>
+              </div>
+              <div id="localfolder-log" class="gdrive-sync-log"></div>
+            </div>
+
+            <div id="localfolder-error" class="localfolder-error" style="display:none;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+              Supabase Connection
+            </div>
+            <div class="form-group">
+              <label for="sb-url">Supabase URL</label>
+              <input type="text" id="sb-url" placeholder="https://xxxx.supabase.co">
+            </div>
+            <div class="form-group">
+              <label for="sb-key">Supabase Anon Key</label>
+              <input type="password" id="sb-key" placeholder="eyJhbGc...">
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" onclick="saveSupabaseConfig()">
+                <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                Save &amp; Connect
+              </button>
+              <button type="button" class="btn btn-ghost" onclick="testSupabaseConnection()">
+                <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg>
+                Test Connection
+              </button>
+              <button type="button" class="btn btn-ghost btn-danger-ghost" onclick="clearSupabaseConfig()">
+                <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                Remove Keys
+              </button>
+            </div>
+            <div style="margin-top:12px;font-size:12px;color:var(--text3);line-height:1.55">Your keys are stored locally in this browser only and sent solely to your own Supabase project.</div>
+            <div id="sb-status" style="margin-top:10px;font-size:12.5px;color:var(--text2)"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+              Cloud Sync
+            </div>
+            <p class="settings-help">Changes sync automatically when connected. Use these controls to push local updates or pull remote history manually.</p>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" onclick="syncToSupabase()">
+                <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                Force Push
+              </button>
+              <button type="button" class="btn btn-ghost" onclick="pullFromSupabase()">
+                <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Pull from Cloud
+              </button>
+            </div>
+            <div class="btn-row" style="margin-top:10px;">
+              <button type="button" class="btn btn-ghost" onclick="cleanupOrphanCloudImages()" title="Delete cloud images that no trade or journal entry uses any more">
+                <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                Clean orphaned cloud images
+              </button>
+            </div>
+            <div id="sync-log" style="margin-top:12px;font-size:12.5px;color:var(--text3);line-height:1.7;"></div>
+          </div>
+
+          <div class="card settings-card backup-card" style="grid-column: 1 / -1;">
+            <div class="backup-card-head">
+              <div>
+                <div class="card-title" style="margin-bottom:4px;">
+                  <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                  Backup &amp; Storage
+                </div>
+                <p class="backup-lead">Export or restore a single portable <code>.json</code> snapshot to move or archive your journal.</p>
+              </div>
+              <div class="backup-last" id="backup-last" style="display:none;"></div>
+            </div>
+
+            <div id="storage-meter" class="storage-meter"></div>
+
+            <div class="backup-toolbar">
+              <div class="btn-row" style="margin-top:0;">
+                <button type="button" class="btn btn-primary" id="btn-export-all" onclick="exportAllData()">
+                  <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  Download .json Backup
+                </button>
+                <button type="button" class="btn btn-ghost" id="btn-import-file" onclick="chooseImportFile()">
+                  <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  Restore from .json File
+                </button>
+              </div>
+              <label class="check-row backup-check-row">
+                <input type="checkbox" id="backup-with-images" checked>
+                <span>Include chart screenshots in exported file <i>(uncheck for a smaller text-only snapshot)</i></span>
+              </label>
+            </div>
+
+            <input type="file" id="import-file" accept="application/json,.json" style="display:none" onchange="handleImportFile(this)">
+
+            <div class="backup-ai-section">
+              <div class="backup-ai-head">
+                <div class="backup-ai-title">
+                  <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>
+                  Export Strategy for AI Review <code>.md</code>
+                </div>
+                <p class="backup-ai-desc">Export one strategy's stats, broken checklist rules, emotions, trade notes, and journal reflections without screenshots — ready to upload or paste into any AI to find your biggest trading mistakes.</p>
+              </div>
+              <div class="backup-ai-controls">
+                <select id="ai-export-strategy" class="jnl-input backup-ai-select" aria-label="Choose strategy to export for AI review"></select>
+                <button type="button" class="btn btn-primary" id="btn-export-strategy-md" onclick="StrategyExport.downloadMarkdown()">
+                  <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  Download AI Report (.md)
+                </button>
+                <button type="button" class="btn btn-ghost" id="btn-copy-strategy-md" onclick="StrategyExport.copyMarkdown()">
+                  <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  Copy for AI
+                </button>
+              </div>
+            </div>
+
+            <div id="backup-undo-wrap" class="backup-undo-wrap" style="display:none;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg>
+              Breakeven Threshold
+            </div>
+            <p class="settings-help">A trade whose absolute result is below this percentage is classified as Breakeven (BE) instead of a win or loss.</p>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <input type="number" id="be-threshold" min="0" max="100" step="0.01" value="0.1" style="width:100px;font-family:var(--font-num);">
+              <span style="color:var(--text3);font-size:13px;font-family:var(--font-num);">%</span>
+              <button type="button" class="btn btn-primary btn-sm" onclick="saveBeThreshold()">Save</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="recalcAllResults()" title="Re-classify all existing trades with the saved threshold">Re-classify trades</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title" style="color:var(--red);">
+              <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              Danger Zone
+            </div>
+            <p class="settings-help">Permanently removes local trades, journal entries, and chart images from this browser. A pre-clear safety copy is retained locally.</p>
+            <button type="button" class="btn btn-danger" onclick="clearAllData()">
+              <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+              Clear All Local Data
+            </button>
+          </div>
+
         </div>
       </div>
     </div>
 
-</div><!-- /content-wrap -->
+  </div><!-- /content-wrap -->
 </main>
-
 
 <!-- IMPORT MODAL -->
 <div class="overlay" id="import-modal" style="z-index:450;">
   <div class="modal modal-sm">
-    <div class="modal-header"><div class="modal-title">⬆️ Import backup</div><button class="close-btn" onclick="closeImportModal()" aria-label="Close">✕</button></div>
+    <div class="modal-header">
+      <div class="modal-title">
+        <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Import Backup
+      </div>
+      <button type="button" class="close-btn" onclick="closeImportModal()" aria-label="Close">
+        <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
     <div class="modal-body">
       <div id="import-summary"></div>
-      <p class="settings-help" style="margin-top:14px"><b>Merge</b> keeps everything you have and adds what is missing from the file. <b>Replace</b> makes this device match the file exactly (a safety copy of the current data is saved first).</p>
+      <p class="settings-help" style="margin-top:14px;margin-bottom:0"><b>Merge</b> keeps everything you have and adds what is missing from the file. <b>Replace</b> makes this device match the file exactly (a safety copy of the current data is saved first).</p>
     </div>
     <div class="modal-footer">
-      <button class="btn btn-ghost" onclick="closeImportModal()">Cancel</button>
-      <button class="btn btn-ghost" onclick="confirmImport('replace')">Replace</button>
-      <button class="btn btn-primary" onclick="confirmImport('merge')">Merge</button>
+      <button type="button" class="btn btn-ghost" onclick="closeImportModal()">Cancel</button>
+      <button type="button" class="btn btn-ghost" onclick="confirmImport('replace')">Replace</button>
+      <button type="button" class="btn btn-primary" onclick="confirmImport('merge')">Merge</button>
     </div>
   </div>
 </div>
@@ -490,97 +949,182 @@
 <div class="overlay" id="trade-modal">
   <div class="modal">
     <div class="modal-header">
-      <div class="modal-title">📝 Log Trade</div>
-      <button class="close-btn" onclick="closeModal()">✕</button>
+      <div class="modal-title">
+        <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        Log Trade
+      </div>
+      <button type="button" class="close-btn" onclick="closeModal()" aria-label="Close">
+        <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
     </div>
     <div class="modal-body">
       <div class="form-group">
-        <label>Symbol *</label>
-        <input type="text" id="f-symbol" placeholder="EURUSD, BTC/USD" style="text-transform:uppercase">
+        <label for="f-symbol">Symbol *</label>
+        <input type="text" id="f-symbol" placeholder="EURUSD, BTC/USD" style="text-transform:uppercase;font-family:var(--font-num);">
       </div>
       <div class="form-group">
-        <label>Date &amp; Time *</label>
+        <label for="f-date">Date &amp; Time *</label>
         <input type="datetime-local" id="f-date">
       </div>
       <div class="form-group">
         <label>Direction *</label>
         <div class="direction-toggle">
-          <button class="dir-btn long active" id="dir-long" onclick="setDir(&#39;Long&#39;)">📈 Long</button>
-          <button class="dir-btn short" id="dir-short" onclick="setDir(&#39;Short&#39;)">📉 Short</button>
+          <button type="button" class="dir-btn long active" id="dir-long" onclick="setDir('Long')">
+            <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+            Long
+          </button>
+          <button type="button" class="dir-btn short" id="dir-short" onclick="setDir('Short')">
+            <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="7" y1="7" x2="17" y2="17"/><polyline points="17 7 17 17 7 17"/></svg>
+            Short
+          </button>
         </div>
       </div>
       <div class="form-row">
         <div class="form-group">
-          <label>Max Move % (max % price reached after entry, even after the trade was closed)</label>
-          <input type="number" id="f-rr" placeholder="e.g., 3.5" step="any">
+          <label for="f-rr">Max Move %</label>
+          <input type="number" id="f-rr" placeholder="e.g., 3.5" step="any" style="font-family:var(--font-num);">
         </div>
         <div class="form-group">
-          <label>Result (%) *</label>
-          <input type="number" id="f-result-pct" placeholder="+2.5 or -1.2" step="any">
+          <label for="f-result-pct">Result (%) *</label>
+          <input type="number" id="f-result-pct" placeholder="+2.5 or -1.2" step="any" style="font-family:var(--font-num);">
         </div>
       </div>
       <div class="form-row">
         <div class="form-group">
-          <label>Lots</label>
-          <input type="number" id="f-lots" placeholder="e.g., 0.50" step="any" min="0">
+          <label for="f-lots">Lots</label>
+          <input type="number" id="f-lots" placeholder="e.g., 0.50" step="any" min="0" style="font-family:var(--font-num);">
         </div>
         <div class="form-group">
-          <label>Session</label>
+          <label for="f-session">Session</label>
           <select id="f-session">
             <option value="Asia">Asia</option>
             <option value="London">London</option>
-            <option value="New York" selected="">New York</option>
+            <option value="New York" selected>New York</option>
             <option value="Overlap">Overlap</option>
           </select>
         </div>
       </div>
       <div class="form-group">
-        <label>Notes (optional)</label>
+        <label for="f-notes">Notes (optional)</label>
         <textarea id="f-notes" rows="2" placeholder="What happened? Emotions?"></textarea>
       </div>
       <div class="form-group">
-        <label>🏷️ Tags</label>
+        <label for="modal-tag-input">Tags</label>
         <div class="tag-input-wrap" id="modal-tag-wrap" onclick="document.getElementById('modal-tag-input').focus()">
           <input id="modal-tag-input" placeholder="Type a tag and press Enter..." onkeydown="handleTagInputKey(event,'modal')" autocomplete="off">
         </div>
         <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;" id="modal-tag-suggestions"></div>
       </div>
       <div class="form-group">
-        <label>📊 Chart Timeframes</label>
+        <div class="checklist-panel" id="modal-checklist-box">
+          <div class="checklist-header">
+            <div class="checklist-title">
+              <svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></svg>
+              <span>Pre-Trade Checklist</span>
+            </div>
+            <span class="checklist-score disc-none" id="modal-checklist-score">0 / 5 · Unscored</span>
+          </div>
+          <div class="checklist-bar-track"><div class="checklist-bar-fill" id="modal-checklist-bar" style="width:0%"></div></div>
+          <div class="checklist-list" id="modal-checklist-list"></div>
+          <div class="checklist-footer">
+            <button type="button" class="checklist-link-btn" onclick="checkAllModalRules()">Check all</button>
+            <button type="button" class="checklist-link-btn" onclick="clearModalRules()">Clear</button>
+            <button type="button" class="checklist-link-btn" onclick="markModalZeroAdherence()">Log 0%</button>
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <div class="emotion-panel" id="modal-emotions-box">
+          <div class="emotion-header">
+            <div class="checklist-title">
+              <svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/></svg>
+              <span>Mindset &amp; Emotions</span>
+            </div>
+            <button type="button" class="checklist-link-btn" onclick="toggleCustomEmotionAdder('modal')">+ Custom</button>
+          </div>
+          <div class="emotion-custom-row" id="modal-custom-emo-row">
+            <input type="text" id="modal-custom-emo-input" class="jnl-input" placeholder="e.g. Greedy, Tunnel Vision" maxlength="28" onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomEmotion('modal');}">
+            <select id="modal-custom-emo-group" class="jnl-input jnl-select" aria-label="Mindset category">
+              <option value="constructive">Constructive</option>
+              <option value="risk">Risk</option>
+            </select>
+            <button type="button" class="btn btn-primary btn-sm" onclick="addCustomEmotion('modal')">Add</button>
+          </div>
+          <div class="emotion-groups" id="modal-emotions-grid"></div>
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label>Chart Timeframes</label>
         <div class="chart-tabs" id="chartTabs">
-          <button class="chart-tab-btn active" onclick="switchChartTab(this,&#39;Weekly&#39;)">Weekly</button>
-          <button class="chart-tab-btn" onclick="switchChartTab(this,&#39;Daily&#39;)">Daily</button>
-          <button class="chart-tab-btn" onclick="switchChartTab(this,&#39;4H&#39;)">4H</button>
-          <button class="chart-tab-btn" onclick="switchChartTab(this,&#39;1H&#39;)">1H</button>
-          <button class="chart-tab-btn" onclick="switchChartTab(this,&#39;30M&#39;)">30M</button>
-          <button class="chart-tab-btn" onclick="switchChartTab(this,&#39;15M&#39;)">15M</button>
-          <button class="chart-tab-btn" onclick="switchChartTab(this,&#39;5M&#39;)">5M</button>
+          <button type="button" class="chart-tab-btn active" onclick="switchChartTab(this,'Weekly')">Weekly</button>
+          <button type="button" class="chart-tab-btn" onclick="switchChartTab(this,'Daily')">Daily</button>
+          <button type="button" class="chart-tab-btn" onclick="switchChartTab(this,'4H')">4H</button>
+          <button type="button" class="chart-tab-btn" onclick="switchChartTab(this,'1H')">1H</button>
+          <button type="button" class="chart-tab-btn" onclick="switchChartTab(this,'30M')">30M</button>
+          <button type="button" class="chart-tab-btn" onclick="switchChartTab(this,'15M')">15M</button>
+          <button type="button" class="chart-tab-btn" onclick="switchChartTab(this,'5M')">5M</button>
         </div>
         <div id="chartUploadArea"></div>
         <div class="form-group" style="margin-top:10px;margin-bottom:0">
-          <label style="font-size:12px;color:var(--text3)">Comment on this chart</label>
-          <textarea id="trade-chart-comment" rows="2" placeholder="What do you see on this timeframe?" style="font-size:13px" oninput="saveTradeChartComment()"></textarea>
+          <label for="trade-chart-comment" style="color:var(--text3)">Comment on this chart</label>
+          <textarea id="trade-chart-comment" rows="2" placeholder="What do you see on this timeframe?" oninput="saveTradeChartComment()"></textarea>
         </div>
       </div>
     </div>
     <div class="modal-footer">
-      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
-      <button class="btn btn-primary" onclick="saveTrade()">💾 Save Trade</button>
+      <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button type="button" class="btn btn-primary" onclick="saveTrade()">Save Trade</button>
     </div>
   </div>
 </div>
 
 <!-- DAY TRADES MODAL (Dashboard calendar click) -->
 <div class="overlay" id="day-trades-modal">
-  <div class="modal" style="max-width:900px;">
+  <div class="modal" style="max-width:860px;">
     <div class="modal-header">
-      <div class="modal-title" id="day-modal-title">📆 Trades</div>
-      <button class="close-btn" onclick="closeDayModal()">✕</button>
+      <div class="modal-title" id="day-modal-title">Trades</div>
+      <button type="button" class="close-btn" onclick="closeDayModal()" aria-label="Close">
+        <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
     </div>
     <div class="modal-body" id="day-modal-body"></div>
     <div class="modal-footer">
-      <button class="btn btn-ghost" onclick="closeDayModal()">Close</button>
-      <button class="btn btn-primary" onclick="closeDayModal();goToDayLog(lastClickedDate)">📓 Open Full Log</button>
+      <button type="button" class="btn btn-ghost" onclick="closeDayModal()">Close</button>
+      <button type="button" class="btn btn-primary" onclick="closeDayModal();goToDayLog(lastClickedDate)">Open Full Log</button>
+    </div>
+  </div>
+</div>
+
+<!-- PLAYBOOK RULES EDITOR MODAL -->
+<div class="overlay" id="checklist-rules-modal">
+  <div class="modal" style="max-width:560px;">
+    <div class="modal-header">
+      <div class="modal-title">
+        <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></svg>
+        Playbook Checklist Rules
+      </div>
+      <button type="button" class="close-btn" onclick="closeRulesEditorModal()" aria-label="Close">
+        <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div id="rules-modal-subtitle" style="font-size:12.5px;color:var(--text3);margin-bottom:14px;">Active strategy</div>
+      <div id="rules-editor-list" class="rules-editor-list"></div>
+      <div style="border-top:1px solid var(--hairline);padding-top:14px;margin-top:16px;">
+        <div class="jnl-section-label">Add new rule</div>
+        <div class="rules-add-row">
+          <input type="text" id="new-rule-text" class="jnl-input" placeholder="e.g. Confirm liquidity sweep before entry" onkeydown="if(event.key==='Enter'){event.preventDefault();addStrategyRule();}">
+          <label class="rules-req-toggle" title="Mark as required">
+            <input type="checkbox" id="new-rule-required">
+            <span>Req</span>
+          </label>
+          <button type="button" class="btn btn-primary btn-sm" onclick="addStrategyRule()">Add</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer" style="justify-content:space-between;">
+      <button type="button" class="btn btn-ghost btn-sm" onclick="resetStrategyRules()">Reset Defaults</button>
+      <button type="button" class="btn btn-primary btn-sm" onclick="closeRulesEditorModal()">Done</button>
     </div>
   </div>
 </div>
@@ -588,15 +1132,20 @@
 <!-- STRATEGY PROFILE MANAGER -->
 <div class="overlay" id="strategy-manager-modal">
   <div class="modal modal-sm">
-    <div class="modal-header"><div class="modal-title">Strategy Profiles</div><button class="close-btn" onclick="closeStrategyManager()">✕</button></div>
+    <div class="modal-header">
+      <div class="modal-title">Strategy Profiles</div>
+      <button type="button" class="close-btn" onclick="closeStrategyManager()" aria-label="Close">
+        <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
     <div class="modal-body">
       <div id="strategy-profile-list" style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px;"></div>
-      <div style="border-top:1px solid var(--border);padding-top:18px;">
+      <div style="border-top:1px solid var(--hairline);padding-top:16px;">
         <div class="jnl-section-label">New strategy</div>
         <div style="display:flex;gap:8px;align-items:center;">
           <input id="new-strategy-name" class="jnl-input" placeholder="e.g. London Reversal" onkeydown="if(event.key==='Enter')createStrategy()">
-          <input id="new-strategy-color" type="color" value="#4f8cff" title="Profile color" style="width:42px;height:38px;padding:3px;cursor:pointer;">
-          <button class="btn btn-primary btn-sm" onclick="createStrategy()">Add</button>
+          <input id="new-strategy-color" type="color" value="#3b82f6" title="Profile color" style="width:40px;height:36px;padding:3px;cursor:pointer;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="createStrategy()">Add</button>
         </div>
       </div>
     </div>
@@ -605,39 +1154,43 @@
 
 <!-- LIGHTBOX for trade charts -->
 <div id="lightbox" class="lightbox" onclick="if(event.target===this)closeLightbox()">
-  <button class="lightbox-close" onclick="closeLightbox()">✕</button>
-  <div class="lightbox-img-wrap" id="lightboxImgWrap"><img id="lightbox-img" src="" alt=""></div>
+  <button type="button" class="lightbox-close" onclick="closeLightbox()" aria-label="Close lightbox">
+    <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+  </button>
+  <div class="lightbox-img-wrap" id="lightboxImgWrap"><img id="lightbox-img" src="" alt="Chart preview"></div>
   <div class="lightbox-controls">
-    <button class="lightbox-btn" onclick="prevImage()">← Prev</button>
+    <button type="button" class="lightbox-btn" onclick="prevImage()">Prev</button>
     <span class="lightbox-label" id="lb-tf-label">Weekly</span>
     <span class="lightbox-counter" id="lb-counter">1 / 1</span>
-    <button class="lightbox-btn" onclick="nextImage()">Next →</button>
-    <button class="lightbox-zoom-btn" onclick="toggleLightboxZoom()" id="lb-zoom-btn">🔍 Zoom</button>
+    <button type="button" class="lightbox-btn" onclick="nextImage()">Next</button>
+    <button type="button" class="lightbox-zoom-btn" onclick="toggleLightboxZoom()" id="lb-zoom-btn">Zoom</button>
   </div>
   <div class="lightbox-comment" id="lb-comment-wrap">
-    <div class="lightbox-comment-label">💬 Comment</div>
+    <div class="lightbox-comment-label">
+      <svg class="ui-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      Comment
+    </div>
     <div class="lightbox-comment-text" id="lb-comment-text" dir="auto"></div>
   </div>
 </div>
 
 <!-- CUSTOM CONFIRM DIALOG -->
-
-
 <div class="overlay" id="confirm-overlay" style="z-index:500;">
   <div class="modal modal-sm" style="padding:0;">
-    <div class="modal-body" style="padding:28px 26px 20px;">
-      <div id="confirm-icon" style="font-size:32px;margin-bottom:12px;text-align:center;"></div>
-      <div id="confirm-title" style="font-size:17px;font-weight:800;margin-bottom:8px;text-align:center;"></div>
-      <div id="confirm-msg" style="font-size:14px;color:var(--text2);line-height:1.6;text-align:center;"></div>
+    <div class="modal-body" style="padding:26px 24px 18px;">
+      <div id="confirm-icon" class="confirm-icon-wrap"></div>
+      <div id="confirm-title" style="font-size:16px;font-weight:700;margin-bottom:8px;text-align:center;"></div>
+      <div id="confirm-msg" style="font-size:13.5px;color:var(--text2);line-height:1.55;text-align:center;"></div>
     </div>
     <div class="modal-footer" style="justify-content:center;gap:10px;">
-      <button class="btn btn-ghost btn-sm" id="confirm-cancel-btn">Cancel</button>
-      <button class="btn btn-sm" id="confirm-ok-btn">Confirm</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="confirm-cancel-btn">Cancel</button>
+      <button type="button" class="btn btn-sm" id="confirm-ok-btn">Confirm</button>
     </div>
   </div>
 </div>
 
 <script src="js/utils.js"></script>
+<script src="js/icons.js"></script>
 <script src="js/stats.js"></script>
 <script src="js/image-store.js"></script>
 <script src="js/storage.js"></script>
@@ -658,10 +1211,14 @@
 <script src="js/banner.js"></script>
 <script src="js/theme-effects.js"></script>
 <script src="js/tags.js"></script>
+<script src="js/discipline.js"></script>
 <script src="js/tag-filter.js"></script>
 <script src="js/tips.js"></script>
 <script src="js/examples.js"></script>
 <script src="js/bidi.js"></script>
 <script src="js/backup.js"></script>
+<script src="js/strategy-export.js"></script>
+<script src="js/google-drive.js"></script>
+<script src="js/local-folder.js"></script>
 </body>
 </html>

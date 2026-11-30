@@ -19,16 +19,17 @@ function renderMonthlyTable() {
     const isCurrentMonth = (m.month === now.getMonth() && selectedYear === now.getFullYear());
     const isEmpty = m.trades === 0;
     let barColor = 'var(--green)'; if (wr !== null && wr < 50) barColor = 'var(--red)'; else if (wr !== null && wr < 65) barColor = 'var(--yellow)';
-    const wrCell = wr !== null ? `<div class="wr-bar-wrap"><span style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:13px;color:${barColor};min-width:54px">${wr.toFixed(1)}%</span><div class="wr-bar-bg"><div class="wr-bar-fill" style="width:${wr}%;background:${barColor}"></div></div></div>` : `<span style="color:var(--text3)">—</span>`;
+    const wrCell = wr !== null ? `<div class="wr-bar-wrap"><span style="font-family:var(--font-num);font-weight:600;font-size:12.5px;color:${barColor};min-width:46px">${wr.toFixed(1)}%</span><div class="wr-bar-bg"><div class="wr-bar-fill" style="width:${wr}%;background:${barColor}"></div></div></div>` : `<span style="color:var(--text3)">—</span>`;
     const pctStr = isEmpty ? '<span style="color:var(--text3)">—</span>' : `<span class="${m.pct >= 0 ? 'pnl-pos' : 'pnl-neg'}">${m.pct >= 0 ? '+' : ''}${m.pct.toFixed(2)}%</span>`;
     const dotColor = isEmpty ? 'var(--surface3)' : (m.pct > 0 ? 'var(--green)' : m.pct < 0 ? 'var(--red)' : 'var(--text3)');
     return `<tr class="monthly-row ${isEmpty ? 'empty-month' : ''}" onclick="${isEmpty ? '' : `goToCalendar(${selectedYear},${m.month})`}">
-      <td><div class="month-name-cell"><div class="month-dot" style="background:${dotColor}"></div>${monthNames[m.month]}${isCurrentMonth ? '<span style="font-size:11px;background:rgba(79,140,255,0.15);color:var(--accent2);padding:1px 7px;border-radius:6px;font-weight:700;margin-left:6px">NOW</span>' : ''}</div></td>
-      <td>${wrCell}</td><td>${pctStr}</td>
-      <td style="color:var(--accent2);font-weight:700;font-family:'JetBrains Mono',monospace">${m.trades||'0'}</td>
-      <td style="color:var(--green);font-weight:700">${m.wins||'0'}</td>
-      <td style="color:var(--red);font-weight:700">${m.losses||'0'}</td>
-      <td><span style="color:var(--text3);font-weight:600;font-family:'JetBrains Mono',monospace">${m.bes||'0'}</span></td>
+      <td><div class="month-name-cell"><div class="month-dot" style="background:${dotColor}"></div>${monthNames[m.month]}${isCurrentMonth ? '<span class="month-now-tag">· Now</span>' : ''}</div></td>
+      <td>${wrCell}</td>
+      <td class="num">${pctStr}</td>
+      <td class="num" style="color:var(--text2);font-weight:600">${m.trades || '0'}</td>
+      <td class="num" style="color:var(--green);font-weight:600">${m.wins || '0'}</td>
+      <td class="num" style="color:var(--red);font-weight:600">${m.losses || '0'}</td>
+      <td class="num" style="color:var(--text3);font-weight:500">${m.bes || '0'}</td>
     </tr>`;
   }).join('');
 }

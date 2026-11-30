@@ -68,7 +68,128 @@
     return maxDd;
   }
 
-  const api = { classifyResult, winRate, profitFactor, payoffRatio, sumPct, compoundedPct, maxDrawdown };
+  // Score a single trade's checklist snapshot items: [{ id, text, required, checked }]
+  function calcChecklistScore(items) {
+    if (!Array.isArray(items) || !items.length) {
+      return { score: null, passed: 0, total: 0, missedRequired: false };
+    }
+    const total = items.length;
+    let passed = 0;
+    let missedRequired = false;
+    for (let i = 0; i < total; i++) {
+      const it = items[i];
+      if (it && it.checked) passed++;
+      else if (it && it.required) missedRequired = true;
+    }
+    return {
+      score: Math.round((passed / total) * 100),
+      passed,
+      total,
+      missedRequired
+    };
+  }
+
+  // Summarize rule adherence across trades and split Followed Plan (>= threshold) vs Rule Break (< threshold).
+  function calcAdherenceStats(trades, threshold) {
+    const th = (threshold === undefined || threshold === null || isNaN(threshold)) ? 80 : threshold;
+    const list = Array.isArray(trades) ? trades : [];
+    const scored = [];
+    let unscoredCount = 0;
+    let missedRequiredCount = 0;
+    for (let i = 0; i < list.length; i++) {
+      const t = list[i];
+      const cl = t && t.checklist;
+      if (cl && cl.score !== null && cl.score !== undefined && !isNaN(cl.score) && n(cl.total) > 0) {
+        scored.push(t);
+        if (cl.missedRequired) missedRequiredCount++;
+      } else {
+        unscoredCount++;
+      }
+    }
+    const avgScore = scored.length
+      ? Math.round(scored.reduce((s, t) => s + n(t.checklist.score), 0) / scored.length)
+      : null;
+
+    const summarizeBucket = (arr) => {
+      const count = arr.length;
+      const wins = arr.filter(t => t.result === 'Win').length;
+      const losses = arr.filter(t => t.result === 'Loss').length;
+      const totalPnl = sumPct(arr);
+      const avgPnl = count ? totalPnl / count : 0;
+      return {
+        count,
+        wins,
+        losses,
+        winRate: (wins + losses) > 0 ? Math.round((wins / (wins + losses)) * 100) : null,
+        totalPnl,
+        avgPnl
+      };
+    };
+
+    const followedArr = scored.filter(t => n(t.checklist.score) >= th);
+    const brokenArr = scored.filter(t => n(t.checklist.score) < th);
+
+    return {
+      threshold: th,
+      scoredCount: scored.length,
+      unscoredCount,
+      missedRequiredCount,
+      avgScore,
+      followed: summarizeBucket(followedArr),
+      broken: summarizeBucket(brokenArr)
+    };
+  }
+
+  // Aggregate trade performance per emotion / psychology label.
+  function calcEmotionBreakdown(trades) {
+    const list = Array.isArray(trades) ? trades : [];
+    const map = new Map();
+    for (let i = 0; i < list.length; i++) {
+      const t = list[i];
+      if (!t || !Array.isArray(t.emotions) || !t.emotions.length) continue;
+      const seen = new Set();
+      for (let j = 0; j < t.emotions.length; j++) {
+        const raw = String(t.emotions[j] || '').trim();
+        if (!raw) continue;
+        const key = raw.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        if (!map.has(key)) map.set(key, { emotion: raw, trades: [] });
+        map.get(key).trades.push(t);
+      }
+    }
+    const rows = [];
+    map.forEach(({ emotion, trades: arr }) => {
+      const count = arr.length;
+      const wins = arr.filter(t => t.result === 'Win').length;
+      const losses = arr.filter(t => t.result === 'Loss').length;
+      const totalPnl = sumPct(arr);
+      rows.push({
+        emotion,
+        count,
+        wins,
+        losses,
+        winRate: (wins + losses) > 0 ? Math.round((wins / (wins + losses)) * 100) : null,
+        totalPnl,
+        avgPnl: count ? totalPnl / count : 0
+      });
+    });
+    rows.sort((a, b) => b.count - a.count || b.totalPnl - a.totalPnl || a.emotion.localeCompare(b.emotion));
+    return rows;
+  }
+
+  const api = {
+    classifyResult,
+    winRate,
+    profitFactor,
+    payoffRatio,
+    sumPct,
+    compoundedPct,
+    maxDrawdown,
+    calcChecklistScore,
+    calcAdherenceStats,
+    calcEmotionBreakdown
+  };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Stats = api;
 })(typeof window !== 'undefined' ? window : this);

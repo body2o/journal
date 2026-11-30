@@ -50,7 +50,7 @@ function addGlobalTag() {
   renderFilterTagButtons();
   renderInlineTagPicker();
   if (supabaseClient) syncTagsToSupabase([val]);
-  showToast('🏷️ Tag "' + val + '" added');
+  showToast('Tag "' + val + '" added');
 }
 
 // Tag color index — stable per tag name

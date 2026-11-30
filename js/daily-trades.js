@@ -35,32 +35,39 @@ function renderDayTrades() {
 
   // ── Closed trades ────────────────────────────────────────────────────────
   if (!allTrades.length) {
-    html = `<div style="text-align:center;padding:24px;color:var(--text3);font-size:14px;">No trades logged for this day.</div>`;
+    html = `<div style="text-align:center;padding:24px;color:var(--text3);font-size:13px;">No trades logged for this day.</div>`;
   } else {
     html += allTrades.map(t => {
       const pct = num(t.resultPct);
       const isWin = pct > 0;
       const isBE = t.result === 'BE';
-      const borderCol = isBE ? 'var(--border2)' : isWin ? 'var(--green)' : 'var(--red)';
       const pctColor  = isBE ? 'var(--text2)' : isWin ? 'var(--green)' : 'var(--red)';
-      return `<div class="day-trade-card" style="border-left:3px solid ${borderCol};">
+      const dirIcon = typeof icon === 'function' ? icon(t.direction === 'Long' ? 'arrowUpRight' : 'arrowDownRight', 11) : '';
+      const editIcon = typeof icon === 'function' ? icon('edit', 14) : 'Edit';
+      const trashIcon = typeof icon === 'function' ? icon('trash', 14) : 'Delete';
+      const metaParts = [];
+      if (t.rr != null && t.rr !== '') metaParts.push('Max ' + esc(t.rr) + '%');
+      if (t.session) metaParts.push(esc(t.session));
+      if (typeof formatDisciplineMeta === 'function') {
+        metaParts.push(...formatDisciplineMeta(t));
+      }
+      return `<div class="day-trade-card">
         <div>
           <div class="day-trade-symbol">${esc(t.symbol)}</div>
-          <span class="badge ${t.direction === 'Long' ? 'badge-long' : 'badge-short'}" style="margin-top:4px;display:inline-flex;">${t.direction === 'Long' ? '📈' : '📉'} ${esc(t.direction)}</span>
+          <span class="badge ${t.direction === 'Long' ? 'badge-long' : 'badge-short'}" style="margin-top:4px;display:inline-flex;">${dirIcon}${esc(t.direction)}</span>
         </div>
         <div class="day-trade-info">
           <div>
-            <div class="day-trade-pct" style="font-size:20px;color:${pctColor}">${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%</div>
-            ${t.rr != null && t.rr !== '' ? `<div style="color:var(--cyan);font-size:12px;font-family:'JetBrains Mono',monospace;margin-top:2px;">Max ${esc(t.rr)}%</div>` : ''}
+            <div class="day-trade-pct" style="color:${pctColor}">${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%</div>
+            ${metaParts.length ? `<div class="trade-meta-inline">${metaParts.join(' <span class="meta-sep">·</span> ')}</div>` : ''}
           </div>
-          ${t.session ? `<span style="color:var(--text3);font-size:12px;background:var(--surface3);padding:3px 8px;border-radius:6px;">${esc(t.session)}</span>` : ''}
-          ${t.notes ? `<div dir="auto" style="color:var(--text2);font-size:13px;flex:1;font-style:italic;">"${esc(t.notes)}"</div>` : ''}
-          ${t.confirmations && t.confirmations.length ? `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:2px;width:100%;">${t.confirmations.map(c => `<span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:6px;background:rgba(79,140,255,0.1);border:1px solid rgba(79,140,255,0.25);color:var(--accent2);">✓ ${esc(c)}</span>`).join('')}</div>` : ''}
-          ${t.tags && t.tags.length ? `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;width:100%;">${t.tags.map((tag,i) => `<span class="tag-chip tag-color-${getTagColorIndex(tag)}">🏷️ ${esc(tag)}</span>`).join('')}</div>` : ''}
+          ${t.notes ? `<div dir="auto" style="color:var(--text2);font-size:12.5px;flex:1;">${esc(t.notes)}</div>` : ''}
+          ${t.confirmations && t.confirmations.length ? `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:2px;width:100%;">${t.confirmations.map(c => `<span class="badge badge-be">${esc(c)}</span>`).join('')}</div>` : ''}
+          ${t.tags && t.tags.length ? `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;width:100%;">${t.tags.map(tag => `<span class="tag-chip tag-color-${getTagColorIndex(tag)}">${esc(tag)}</span>`).join('')}</div>` : ''}
         </div>
         <div class="action-btns">
-          <button class="action-btn" onclick="openModal(${jsAttr(t.id)})" title="Edit trade">✏️</button>
-          <button class="action-btn danger" onclick="deleteTrade(${jsAttr(t.id)})">🗑️</button>
+          <button type="button" class="action-btn" onclick="openModal(${jsAttr(t.id)})" title="Edit trade" aria-label="Edit ${esc(t.symbol)}">${editIcon}</button>
+          <button type="button" class="action-btn danger" onclick="deleteTrade(${jsAttr(t.id)})" title="Delete trade" aria-label="Delete ${esc(t.symbol)}">${trashIcon}</button>
         </div>
       </div>`;
     }).join('');
@@ -78,6 +85,7 @@ function resetInlineTradeForm() {
   const n = document.getElementById('it-notes'); if(n) n.value='';
   setInlineDir('Long');
   clearTagInput('it');
+  if (typeof resetInlineDisciplineState === 'function') resetInlineDisciplineState();
 }
 function setInlineDir(dir) {
   inlineTradeDir = dir;
@@ -97,8 +105,8 @@ function setInlineDir(dir) {
 async function saveInlineTrade() {
   const sym = document.getElementById('it-symbol').value.trim().toUpperCase();
   const pct = parseFloat(document.getElementById('it-pct').value);
-  if (!sym) { showToast('⚠️ Symbol is required'); return; }
-  if (isNaN(pct)) { showToast('⚠️ Result % is required'); return; }
+  if (!sym) { showToast('Symbol is required'); return; }
+  if (isNaN(pct)) { showToast('Result % is required'); return; }
   const rawRr = parseFloat(document.getElementById('it-rr').value);
   const rr = isNaN(rawRr) ? null : rawRr;
   const session = document.getElementById('it-session').value;
@@ -116,16 +124,18 @@ async function saveInlineTrade() {
     session,
     notes,
     tags: getInlineTradeTags(),
+    checklist: typeof getInlineChecklistSnapshot === 'function' ? getInlineChecklistSnapshot() : null,
+    emotions: typeof getInlineSelectedEmotions === 'function' ? getInlineSelectedEmotions() : [],
     charts: {}
   };
   const ac = accounts.find(a => a.id === currentAccountId);
-  if (!ac) { showToast('⚠️ No account selected'); return; }
+  if (!ac) { showToast('No strategy selected'); return; }
   if (!ac.trades) ac.trades = [];
   ac.trades.push(trade);
   saveAccounts();
   resetInlineTradeForm();
   renderDayTrades();
-  showToast('✅ ' + trade.symbol + ' added');
+  showToast(trade.symbol + ' added');
   await autoSync('trades', tradeToRow(trade, currentAccountId, trade.charts));
   if (trade.tags && trade.tags.length) await syncTagsToSupabase(trade.tags);
 }
@@ -135,10 +145,24 @@ function updateDayStats(trades) {
   const totalPct = trades.reduce((s, t) => s + (t.resultPct || 0), 0);
   const countEl = document.getElementById('day-trades-count');
   const pctEl = document.getElementById('day-total-pct');
+  const adhEl = document.getElementById('day-adherence-pct');
   if (countEl) countEl.textContent = trades.length;
   if (pctEl) {
-    if (trades.length === 0) { pctEl.textContent = '—'; pctEl.className = 'day-stat-val'; }
-    else { pctEl.textContent = (totalPct >= 0 ? '+' : '') + totalPct.toFixed(2) + '%'; pctEl.className = 'day-stat-val ' + (totalPct >= 0 ? 'pnl-pos' : 'pnl-neg'); }
+    if (trades.length === 0) { pctEl.textContent = '—'; pctEl.className = 'jnl-pill-val'; }
+    else { pctEl.textContent = (totalPct >= 0 ? '+' : '') + totalPct.toFixed(2) + '%'; pctEl.className = 'jnl-pill-val ' + (totalPct >= 0 ? 'pnl-pos' : 'pnl-neg'); }
+  }
+  if (adhEl) {
+    const adh = typeof Stats !== 'undefined' && Stats.calcAdherenceStats ? Stats.calcAdherenceStats(trades, 80) : null;
+    if (!adh || adh.avgScore === null) {
+      adhEl.textContent = '—';
+      adhEl.className = 'jnl-pill-val';
+      adhEl.title = 'No trades with a scored pre-trade checklist on this day';
+    } else {
+      const tier = typeof getAdherenceTier === 'function' ? getAdherenceTier(adh.avgScore, false) : 'none';
+      adhEl.textContent = adh.avgScore + '%';
+      adhEl.className = 'jnl-pill-val disc-' + tier;
+      adhEl.title = `Average rule adherence across ${adh.scoredCount} scored trade${adh.scoredCount !== 1 ? 's' : ''}`;
+    }
   }
 }
 

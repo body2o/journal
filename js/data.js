@@ -4,18 +4,10 @@
 function safeClass(id, method, ...args) { const el = document.getElementById(id); if (el) el.classList[method](...args); }
 
 const TIMEFRAMES = ['Weekly','Daily','4H','1H','30M','15M','5M'];
-// Record whether storage was genuinely empty before creating the default strategy,
-// so recoverIfNeeded() can tell an external wipe apart from deleting the last trade.
-try {
-  window.__storageWasEmpty = (localStorage.getItem('tp_accounts') === null && localStorage.getItem('tp_daily_logs') === null);
-} catch (e) { window.__storageWasEmpty = false; }
-let accounts = safeJsonParse('tp_accounts', []);
-if (!Array.isArray(accounts)) accounts = [];
-let currentAccountId = localStorage.getItem('tp_current_strategy_id') || 'default';
-let dailyLogs = safeJsonParse('tp_daily_logs', {}); // key: date_accountId
-if (!dailyLogs || typeof dailyLogs !== 'object' || Array.isArray(dailyLogs)) dailyLogs = {};
-let calendarDayColors = safeJsonParse('tp_calendar_day_colors', {});
-if (!calendarDayColors || typeof calendarDayColors !== 'object') calendarDayColors = {};
+let accounts = [];
+let currentAccountId = 'default';
+let dailyLogs = {}; // key: date_accountId
+let calendarDayColors = {};
 let selectedDir = 'Long';
 let editingId = null;
 let calDate = new Date();
@@ -30,68 +22,95 @@ let currentTfTab = 'Weekly';
 let logSaveTimer = null;
 let lastClickedDate = null;
 
-// ── Startup migration (runs once, then data is clean) ──────────────────
-// Phase 1 (sync): legacy shape fixes — img → images array, dataUrl → images array
-Object.values(dailyLogs).forEach(log => {
-  if (log.timeframeData) {
-    Object.keys(log.timeframeData).forEach(tf => {
-      const entry = log.timeframeData[tf];
-      if (entry.img && !entry.images) { entry.images = [entry.img]; delete entry.img; }
-    });
-  }
-});
+// Load & normalize core data from Persist (IndexedDB cache).
+// During synchronous script parse (before Persist.init completes), do NOT persist
+// a fallback empty default strategy back to storage, otherwise it would overwrite
+// existing IndexedDB data before hydration finishes.
+function _loadCoreDataFromPersist(allowPersistDefaults) {
+  accounts = safeJsonParse('tp_accounts', []);
+  if (!Array.isArray(accounts)) accounts = [];
+  currentAccountId = (typeof Persist !== 'undefined' && Persist.get ? Persist.get('tp_current_strategy_id') : null) || 'default';
+  dailyLogs = safeJsonParse('tp_daily_logs', {});
+  if (!dailyLogs || typeof dailyLogs !== 'object' || Array.isArray(dailyLogs)) dailyLogs = {};
+  calendarDayColors = safeJsonParse('tp_calendar_day_colors', {});
+  if (!calendarDayColors || typeof calendarDayColors !== 'object') calendarDayColors = {};
 
-if (!accounts.length) {
-  accounts = [{ id: 'default', name: 'Primary Strategy', color: '#4f8cff', trades: [] }];
-  saveAccounts();
-}
-if (accounts.length === 1 && accounts[0].id === 'default' && accounts[0].name === 'Main Account') {
-  accounts[0].name = 'Primary Strategy';
-  saveAccounts();
-}
-if (!accounts.some(a => a.id === currentAccountId)) currentAccountId = accounts[0].id;
-accounts.forEach(ac => {
-  (ac.trades || []).forEach(t => {
-    if (t.charts) {
-      Object.keys(t.charts).forEach(tf => {
-        const chart = t.charts[tf];
-        if (chart.dataUrl && !chart.images) { chart.images = [chart.dataUrl]; delete chart.dataUrl; }
+  // Phase 1 (sync): legacy shape fixes — img → images array, dataUrl → images array
+  Object.values(dailyLogs).forEach(log => {
+    if (log.timeframeData) {
+      Object.keys(log.timeframeData).forEach(tf => {
+        const entry = log.timeframeData[tf];
+        if (entry.img && !entry.images) { entry.images = [entry.img]; delete entry.img; }
       });
     }
   });
-});
 
-// Phase 2 (async): move any remaining base64 blobs in localStorage → IndexedDB
-// Runs silently in the background; saves cleaned data when done.
-(async function migrateBase64ToIDB() {
-  try {
-  let dirty = false;
-
-  // Daily logs
-  for (const log of Object.values(dailyLogs)) {
-    if (!log.timeframeData) continue;
-    for (const [tf, entry] of Object.entries(log.timeframeData)) {
-      if (!entry.images) continue;
-      const migrated = await ImgStore.migrateArray(entry.images, `log_${log.id}_${tf}`);
-      if (migrated !== entry.images) { entry.images = migrated; dirty = true; }
-    }
+  if (!accounts.length) {
+    accounts = [{ id: 'default', name: 'Primary Strategy', color: '#4f8cff', trades: [] }];
+    if (allowPersistDefaults && !window.__storageWasEmpty) saveAccounts();
   }
-  if (dirty) { saveDailyLogsLocal(); dirty = false; }
+  if (accounts.length === 1 && accounts[0].id === 'default' && accounts[0].name === 'Main Account') {
+    accounts[0].name = 'Primary Strategy';
+    if (allowPersistDefaults) saveAccounts();
+  }
+  if (!accounts.some(a => a.id === currentAccountId)) currentAccountId = accounts[0].id;
+  accounts.forEach(ac => {
+    (ac.trades || []).forEach(t => {
+      if (t.charts) {
+        Object.keys(t.charts).forEach(tf => {
+          const chart = t.charts[tf];
+          if (chart.dataUrl && !chart.images) { chart.images = [chart.dataUrl]; delete chart.dataUrl; }
+        });
+      }
+    });
+  });
+}
 
-  // Trade charts
-  for (const ac of accounts) {
-    for (const t of (ac.trades || [])) {
-      if (!t.charts) continue;
-      for (const [tf, chart] of Object.entries(t.charts)) {
-        if (!chart.images) continue;
-        const migrated = await ImgStore.migrateArray(chart.images, `trade_${t.id}_${tf}`);
-        if (migrated !== chart.images) { chart.images = migrated; dirty = true; }
+// Initial synchronous seed (from pre-seeded legacy cache or temporary default)
+_loadCoreDataFromPersist(false);
+
+let _base64Migrated = false;
+async function migrateBase64ToIDB() {
+  if (_base64Migrated) return;
+  _base64Migrated = true;
+  try {
+    let dirty = false;
+
+    // Daily logs
+    for (const log of Object.values(dailyLogs)) {
+      if (!log.timeframeData) continue;
+      for (const [tf, entry] of Object.entries(log.timeframeData)) {
+        if (!entry.images) continue;
+        const migrated = await ImgStore.migrateArray(entry.images, `log_${log.id}_${tf}`);
+        if (migrated !== entry.images) { entry.images = migrated; dirty = true; }
       }
     }
-  }
-  if (dirty) { saveAccounts(); }
+    if (dirty) { saveDailyLogsLocal(); dirty = false; }
+
+    // Trade charts
+    for (const ac of accounts) {
+      for (const t of (ac.trades || [])) {
+        if (!t.charts) continue;
+        for (const [tf, chart] of Object.entries(t.charts)) {
+          if (!chart.images) continue;
+          const migrated = await ImgStore.migrateArray(chart.images, `trade_${t.id}_${tf}`);
+          if (migrated !== chart.images) { chart.images = migrated; dirty = true; }
+        }
+      }
+    }
+    if (dirty) { saveAccounts(); }
   } catch (e) { console.error('Image migration failed (data untouched):', e); }
-})();
+}
+
+// Called by Persist.init() right after IndexedDB 'kv' hydrates on startup
+function reloadDataFromStorage() {
+  _loadCoreDataFromPersist(true);
+  if (typeof renderStrategySwitcher === 'function') renderStrategySwitcher();
+  if (typeof refreshAll === 'function') refreshAll();
+  if (typeof renderBackupCard === 'function' && currentPage === 'settings') renderBackupCard();
+  if (typeof Persist !== 'undefined' && Persist.refreshMeter) Persist.refreshMeter();
+  migrateBase64ToIDB();
+}
 
 function getCurrentAccount() { return accounts.find(a => a.id === currentAccountId) || accounts[0]; }
 function getTrades() { return getCurrentAccount().trades || []; }
@@ -134,6 +153,7 @@ function renderStrategySwitcher() {
   if (!select) return;
   select.innerHTML = accounts.map(strategy => `<option value="${esc(strategy.id)}">${esc(strategy.name)}</option>`).join('');
   select.value = currentAccountId;
+  if (typeof StrategyExport !== 'undefined' && StrategyExport.populateSelector) StrategyExport.populateSelector();
 }
 
 function switchStrategy(id) {
@@ -142,6 +162,7 @@ function switchStrategy(id) {
   currentAccountId = id;
   Persist.set('tp_current_strategy_id', id);
   currentLogDate = localDateStr();
+  if (typeof resetInlineDisciplineState === 'function') resetInlineDisciplineState();
   renderStrategySwitcher();
   refreshAll();
   showToast(`Switched to ${getCurrentAccount().name}`);

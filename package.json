@@ -1,0 +1,16 @@
+{
+  "name": "bodys-trades",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Body's Trades — Precision trading journal, analytics dashboard, and chart library",
+  "scripts": {
+    "dev": "http-server . -a 0.0.0.0 -p 3000 -c-1",
+    "start": "http-server . -a 0.0.0.0 -p ${PORT:-3000} -c-1",
+    "build": "node tests/run.js",
+    "lint": "node -e \"const fs=require('fs'),cp=require('child_process');for(const f of fs.readdirSync('js').filter(x=>x.endsWith('.js'))){cp.execFileSync(process.execPath,['--check','js/'+f],{stdio:'inherit'});}\"",
+    "test": "node tests/run.js"
+  },
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  }
+}

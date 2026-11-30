@@ -24,6 +24,7 @@ function openModal(id) {
     setDir('Long');
     clearTagInput('modal');
     renderModalTagSuggestions();
+    if (typeof loadModalDiscipline === 'function') loadModalDiscipline(null);
     const now = new Date();
     // prefill with current log date if on daily log page
     if (currentPage === 'dailylog') {
@@ -44,6 +45,7 @@ function openModal(id) {
       document.getElementById('f-session').value = t.session || 'New York';
       setModalTradeTags(t.tags || []);
       renderModalTagSuggestions();
+      if (typeof loadModalDiscipline === 'function') loadModalDiscipline(t);
       // Convert old format if needed
       pendingCharts = t.charts ? JSON.parse(JSON.stringify(t.charts)) : {};
       _origChartKeys = new Set(collectImageKeys(t.charts));
@@ -80,11 +82,26 @@ async function saveTrade() {
   const resultPct = parseFloat(document.getElementById('f-result-pct').value);
   const rr = parseFloat(document.getElementById('f-rr').value);
   const lots = parseFloat(document.getElementById('f-lots').value);
-  if (!symbol || !date || isNaN(resultPct)) { showToast('⚠️ Symbol, Date & Result % are required'); return; }
+  if (!symbol || !date || isNaN(resultPct)) { showToast('Symbol, Date & Result % are required'); return; }
   const result = calcResult(resultPct);
   const ac = getCurrentAccount(); if (!ac.trades) ac.trades = [];
   const prev = editingId ? ac.trades.find(x => x.id === editingId) : null;
-  const trade = { id: editingId || newId('tr'), symbol, date, direction: selectedDir, resultPct, result, rr: isNaN(rr) ? null : rr, lots: isNaN(lots) ? null : lots, session: document.getElementById('f-session').value, notes: document.getElementById('f-notes').value.trim(), tags: getModalTradeTags(), charts: { ...pendingCharts } };
+  const trade = {
+    id: editingId || newId('tr'),
+    symbol,
+    date,
+    direction: selectedDir,
+    resultPct,
+    result,
+    rr: isNaN(rr) ? null : rr,
+    lots: isNaN(lots) ? null : lots,
+    session: document.getElementById('f-session').value,
+    notes: document.getElementById('f-notes').value.trim(),
+    tags: getModalTradeTags(),
+    checklist: typeof getModalChecklistSnapshot === 'function' ? getModalChecklistSnapshot() : (prev ? prev.checklist || null : null),
+    emotions: typeof getModalSelectedEmotions === 'function' ? getModalSelectedEmotions() : (prev ? prev.emotions || [] : []),
+    charts: { ...pendingCharts }
+  };
   if (prev && prev.confirmations && prev.confirmations.length) trade.confirmations = prev.confirmations;
   if (editingId) { const idx = ac.trades.findIndex(x => x.id === editingId); if (idx !== -1) ac.trades[idx] = trade; else ac.trades.unshift(trade); }
   else { ac.trades.unshift(trade); }
@@ -96,7 +113,7 @@ async function saveTrade() {
   saveAccounts();
   _modalSaved = true;
   closeModal(); refreshAll();
-  const resultLabel = result === 'Win' ? '✅ Trade saved (Win)' : result === 'BE' ? '🔵 Trade saved (BE)' : '✅ Trade saved';
+  const resultLabel = result === 'Win' ? 'Trade saved (Win)' : result === 'BE' ? 'Trade saved (BE)' : 'Trade saved';
   showToast(resultLabel);
 
   for (const k of removedKeys) { try { await ImgStore.del(k); } catch (e) {} }
@@ -136,7 +153,7 @@ async function deleteTrade(id) {
   if (touchedLogs.length) saveDailyLogsLocal();
 
   ac.trades = ac.trades.filter(x => x.id !== id);
-  saveAccounts(); refreshAll(); showToast('🗑️ Trade deleted');
+  saveAccounts(); refreshAll(); showToast('Trade deleted');
   await autoDelete('trades', id);
   await deleteImagesFromCloud(imageKeys);
   for (const l of touchedLogs) await autoSyncLog(l);

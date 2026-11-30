@@ -4,6 +4,8 @@
 //
 //  • imgs     : image bytes   (key -> { buf, type })   (older versions stored a bare ArrayBuffer)
 //  • backups  : safety copies of the app data (see storage.js)
+//  • kv       : primary journal data key-value records (accounts, logs, tags, emotions, etc.)
+//  • handles  : saved FileSystemDirectoryHandle for Local Folder Sync
 //
 // New images are downscaled / re-encoded before they are stored, which keeps the
 // local database, the cloud table and the JSON exports a fraction of their old size.
@@ -12,7 +14,9 @@ const ImgStore = (() => {
   const DB_NAME = 'bt_images';
   const STORE   = 'imgs';
   const BACKUPS = 'backups';
-  const VERSION = 2;
+  const KV      = 'kv';
+  const HANDLES = 'handles';
+  const VERSION = 4;
   let _db = null;
   let _opening = null;
 
@@ -25,6 +29,8 @@ const ImgStore = (() => {
         const db = e.target.result;
         if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE);
         if (!db.objectStoreNames.contains(BACKUPS)) db.createObjectStore(BACKUPS);
+        if (!db.objectStoreNames.contains(KV)) db.createObjectStore(KV);
+        if (!db.objectStoreNames.contains(HANDLES)) db.createObjectStore(HANDLES);
       };
       req.onsuccess = e => {
         _db = e.target.result;
@@ -39,6 +45,17 @@ const ImgStore = (() => {
 
   function tx(store, mode) {
     return open().then(db => db.transaction(store, mode).objectStore(store));
+  }
+
+  function txWrite(store, fn) {
+    return open().then(db => new Promise((res, rej) => {
+      const t = db.transaction(store, 'readwrite');
+      const st = t.objectStore(store);
+      t.oncomplete = () => res();
+      t.onerror = () => rej(t.error || new Error('IndexedDB write failed'));
+      t.onabort = () => rej(t.error || new Error('IndexedDB transaction aborted'));
+      try { fn(st); } catch (e) { try { t.abort(); } catch (_) {} rej(e); }
+    }));
   }
 
   function idbReq(req) {
@@ -92,10 +109,21 @@ const ImgStore = (() => {
     }
     const st = await tx(STORE, 'readonly');
     const rec = _unpack(await idbReq(st.get(key)));
-    if (!rec) return null;
-    const url = URL.createObjectURL(new Blob([rec.buf], { type: rec.type }));
-    _cacheUrl(key, url);
-    return url;
+    if (rec) {
+      const url = URL.createObjectURL(new Blob([rec.buf], { type: rec.type }));
+      _cacheUrl(key, url);
+      return url;
+    }
+    // Fallback: if connected to a Local Folder on disk, load directly from <folder>/images/
+    if (typeof LocalFolderSync !== 'undefined' && LocalFolderSync.isConnected && LocalFolderSync.isConnected()) {
+      const fileBlob = await LocalFolderSync.readImageBlob(key);
+      if (fileBlob) {
+        const url = URL.createObjectURL(fileBlob);
+        _cacheUrl(key, url);
+        return url;
+      }
+    }
+    return null;
   }
 
   async function del(key) {
@@ -114,12 +142,16 @@ const ImgStore = (() => {
   async function getDataUrl(key) {
     const st = await tx(STORE, 'readonly');
     const rec = _unpack(await idbReq(st.get(key)));
-    if (!rec) return null;
+    let blob = rec ? new Blob([rec.buf], { type: rec.type }) : null;
+    if (!blob && typeof LocalFolderSync !== 'undefined' && LocalFolderSync.isConnected && LocalFolderSync.isConnected()) {
+      blob = await LocalFolderSync.readImageBlob(key);
+    }
+    if (!blob) return null;
     return new Promise((res, rej) => {
       const r = new FileReader();
       r.onload = () => res(r.result);
       r.onerror = () => rej(r.error);
-      r.readAsDataURL(new Blob([rec.buf], { type: rec.type }));
+      r.readAsDataURL(blob);
     });
   }
 
@@ -153,11 +185,70 @@ const ImgStore = (() => {
   }
 
   // ── backups store ─────────────────────────────────────────────────────────
-  async function backupPut(id, obj) { const st = await tx(BACKUPS, 'readwrite'); await idbReq(st.put(obj, id)); }
-  async function backupGet(id)      { const st = await tx(BACKUPS, 'readonly');  return idbReq(st.get(id)); }
-  async function backupDel(id)      { const st = await tx(BACKUPS, 'readwrite'); await idbReq(st.delete(id)); }
-  async function backupKeys()       { const st = await tx(BACKUPS, 'readonly');  return idbReq(st.getAllKeys()); }
-  async function backupClear()      { const st = await tx(BACKUPS, 'readwrite'); await idbReq(st.clear()); }
+  async function backupPut(id, obj) { await txWrite(BACKUPS, st => st.put(obj, id)); }
+  async function backupGet(id)      { const st = await tx(BACKUPS, 'readonly'); return idbReq(st.get(id)); }
+  async function backupDel(id)      { await txWrite(BACKUPS, st => st.delete(id)); }
+  async function backupKeys()       { const st = await tx(BACKUPS, 'readonly'); return idbReq(st.getAllKeys()); }
+  async function backupClear()      { await txWrite(BACKUPS, st => st.clear()); }
+
+  // ── kv store (primary journal data — no 5 MB localStorage cap) ────────────
+  const _utf8Enc = (typeof TextEncoder !== 'undefined') ? new TextEncoder() : null;
+  function _strBytes(str) {
+    const s = String(str || '');
+    return _utf8Enc ? _utf8Enc.encode(s).byteLength : s.length * 2;
+  }
+
+  async function kvGet(key) {
+    const st = await tx(KV, 'readonly');
+    return idbReq(st.get(key));
+  }
+  async function kvPut(key, val) {
+    await txWrite(KV, st => st.put(String(val), key));
+  }
+  async function kvPutMany(entries) {
+    if (!entries || !entries.length) return;
+    await txWrite(KV, st => {
+      for (const [k, v] of entries) {
+        if (v == null) st.delete(k);
+        else st.put(String(v), k);
+      }
+    });
+  }
+  async function kvDel(key) {
+    await txWrite(KV, st => st.delete(key));
+  }
+  async function kvClear() {
+    await txWrite(KV, st => st.clear());
+  }
+  async function kvGetAll() {
+    const st = await tx(KV, 'readonly');
+    return new Promise((res, rej) => {
+      const out = {};
+      const req = st.openCursor();
+      req.onsuccess = e => {
+        const c = e.target.result;
+        if (!c) return res(out);
+        out[String(c.key)] = c.value;
+        c.continue();
+      };
+      req.onerror = e => rej(e.target.error);
+    });
+  }
+  async function kvTotalBytes() {
+    const st = await tx(KV, 'readonly');
+    return new Promise((res, rej) => {
+      let count = 0, bytes = 0;
+      const req = st.openCursor();
+      req.onsuccess = e => {
+        const c = e.target.result;
+        if (!c) return res({ count, bytes });
+        count++;
+        bytes += _strBytes(c.key) + _strBytes(c.value);
+        c.continue();
+      };
+      req.onerror = e => rej(e.target.error);
+    });
+  }
 
   // Generate a stable key from a scope string + index
   function makeKey(scope, idx) { return `${scope}_${idx}`; }
@@ -182,8 +273,16 @@ const ImgStore = (() => {
     return changed ? migrated : images;
   }
 
+  // ── handles store (FileSystemDirectoryHandle for Local Folder Sync) ────────
+  async function handlePut(key, val) { await txWrite(HANDLES, st => st.put(val, key)); }
+  async function handleGet(key)      { const st = await tx(HANDLES, 'readonly'); return idbReq(st.get(key)); }
+  async function handleDel(key)      { await txWrite(HANDLES, st => st.delete(key)); }
+
   return { put, get, del, has, getDataUrl, allKeys, clearImages, totalBytes,
-           backupPut, backupGet, backupDel, backupKeys, backupClear, makeKey, migrateArray };
+           backupPut, backupGet, backupDel, backupKeys, backupClear,
+           kvGet, kvPut, kvPutMany, kvDel, kvGetAll, kvClear, kvTotalBytes,
+           handlePut, handleGet, handleDel,
+           makeKey, migrateArray };
 })();
 
 // ── image compression ───────────────────────────────────────────────────────
@@ -231,18 +330,28 @@ function _isQuotaError(e) {
     /quota/i.test(String(e.message || '')));
 }
 
-// Store one new image file → IDB, return its key (or null when it could not be saved).
+// Store one new image file → Local Folder (if connected) + IDB, return its key.
 async function storeImage(scopePrefix, dataUrl) {
   try {
     const small = await compressDataUrl(dataUrl);
     const key = ImgStore.makeKey(scopePrefix, newId());
-    await ImgStore.put(key, small);
+    let savedToFolder = false;
+    if (typeof LocalFolderSync !== 'undefined' && LocalFolderSync.isConnected && LocalFolderSync.isConnected()) {
+      savedToFolder = await LocalFolderSync.writeSingleImage(key, small);
+    }
+    try {
+      await ImgStore.put(key, small);
+    } catch (idbErr) {
+      if (!savedToFolder) throw idbErr;
+      // Browser cache is full, but image is safely stored on disk in Local Folder!
+      console.warn('Browser image cache full; image saved directly to Local Folder:', key);
+    }
     if (window.Persist) Persist.refreshMeter();
     return key;
   } catch (e) {
     console.error('storeImage failed', e);
     showToast(_isQuotaError(e)
-      ? '❌ Browser storage is full — export a backup, then free some space'
+      ? '❌ Browser storage is full — connect a Local Folder or export a backup to free space'
       : '❌ Could not save the image: ' + (e.message || e));
     return null;
   }

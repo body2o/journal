@@ -15,7 +15,7 @@ function showPage(id) {
   const ni = document.getElementById('nav-' + id); if (ni) ni.classList.add('active');
   currentPage = id;
 
-  const titles = { dashboard: ['Dashboard','performance overview'], dailylog: ['Journal','your day in review'], settings: ['Settings','configuration'], tagfilter: ['Tag Filter','win rate by setup'], examples: ['Examples','trade chart gallery'] };
+  const titles = { dashboard: ['Dashboard','Performance overview'], dailylog: ['Journal','Daily review & trade execution'], settings: ['Settings','Sync, backups & preferences'], tagfilter: ['Tag Filter','Win rate & setups by tag'], examples: ['Examples','Trade chart gallery'] };
   const t = titles[id] || [id,''];
   document.getElementById('page-title').innerHTML = `${t[0]} <span>${t[1]}</span>`;
 
@@ -34,10 +34,12 @@ function loadSettingsPage() {
   if (document.getElementById('sb-key')) document.getElementById('sb-key').value = SUPABASE_ANON_KEY;
   const beEl = document.getElementById('be-threshold'); if (beEl) beEl.value = getBeThreshold();
   if (typeof renderBackupCard === 'function') renderBackupCard();
+  if (typeof GoogleDriveSync !== 'undefined' && GoogleDriveSync.renderCard) GoogleDriveSync.renderCard();
+  if (typeof LocalFolderSync !== 'undefined' && LocalFolderSync.renderCard) LocalFolderSync.renderCard();
   if (document.getElementById('sb-status')) {
     document.getElementById('sb-status').textContent = (SUPABASE_URL && SUPABASE_ANON_KEY)
-      ? '✅ Connected using your saved keys on this device.'
-      : 'No keys saved yet. Enter your Supabase URL and Anon Key, then Save & Connect.';
+      ? 'Connected using your saved keys on this device.'
+      : 'No keys saved yet. Enter your Supabase URL and Anon Key, then click Save & Connect.';
   }
 }
 
@@ -56,9 +58,9 @@ function calcResult(pct) { return Stats.classifyResult(pct, getBeThreshold()); }
 function saveBeThreshold() {
   const el = document.getElementById('be-threshold');
   const v = parseFloat(el ? el.value : '');
-  if (isNaN(v) || v < 0 || v > 100) { showToast('⚠️ Enter a number between 0 and 100'); return; }
+  if (isNaN(v) || v < 0 || v > 100) { showToast('Enter a number between 0 and 100'); return; }
   Persist.set(BE_THRESHOLD_KEY, String(v)); Persist.touch();
-  showToast(`✅ Breakeven threshold set to ${v}%`);
+  showToast(`Breakeven threshold set to ${v}%`);
 }
 
 // Re-classify every existing trade with the current threshold, then push the changes.
@@ -71,7 +73,7 @@ async function recalcAllResults() {
   }));
   if (!changed.length) { showToast('Nothing to update — all results already match'); return; }
   saveAccounts(); refreshAll();
-  showToast(`🔄 ${changed.length} trade(s) re-classified (threshold ${th}%)`);
+  showToast(`${changed.length} trade(s) re-classified (threshold ${th}%)`);
   if (supabaseClient) {
     try {
       setSyncStatus('syncing', 'Saving...');

@@ -313,7 +313,11 @@
   }
 
   // ── DRAW LOOP ──
-  function draw() {
+  let lastFrameTs = 0;
+  function draw(ts) {
+    if (document.hidden) { animId = requestAnimationFrame(draw); return; }
+    if (ts && lastFrameTs && ts - lastFrameTs < 32) { animId = requestAnimationFrame(draw); return; }
+    lastFrameTs = ts || performance.now();
     frameCount++; time += 0.02; gustPhase += 0.012;
     const hasMatrix = particles.some(p => p.type === 'matrix');
     const hasLightning = particles.some(p => p.type === 'lightning');
@@ -795,17 +799,33 @@
     'Fog': () => { fxFog(18); fxStars(30, '#c8c0d0', 0.015, 0.35); },
   };
 
+  function _readIntensity() {
+    try {
+      const raw = parseInt(localStorage.getItem('tp_fx_intensity') || '85', 10);
+      if (!isNaN(raw)) return Math.max(0.2, Math.min(1, raw / 100));
+    } catch (e) {}
+    return 0.85;
+  }
+
+  window.setThemeEffectIntensity = function(opacity) {
+    const clamped = Math.max(0.2, Math.min(1, Number(opacity) || 0.85));
+    if (animId) canvas.style.opacity = String(clamped);
+  };
+
   window.applyThemeEffect = function(themeName) {
     stopFx();
     const override = localStorage.getItem('tp_effect_override');
     let key = override && EFFECTS[override] ? override : null;
-    if (!key && themeName) key = Object.keys(EFFECTS).find(k => String(themeName).includes(k));
+    if (!key && themeName) {
+      if (String(themeName).includes('Arctic')) key = 'Snow';
+      else key = Object.keys(EFFECTS).find(k => String(themeName).includes(k));
+    }
     if (!key) return;
     resize();
     document.body.classList.add('theme-' + key);
-    canvas.style.opacity = '1';
+    canvas.style.opacity = String(_readIntensity());
     EFFECTS[key]();
-    if (!animId) draw();
+    if (!animId) animId = requestAnimationFrame(draw);
   };
   window.stopThemeEffect = stopFx;
   window.__getEffectKey = function(n) { return n ? (Object.keys(EFFECTS).find(k => String(n).includes(k)) || null) : null; };

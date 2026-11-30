@@ -8,6 +8,8 @@ function renderDailyLog() {
   renderDayTrades();
   loadLogData();
   renderInlineTagPicker();
+  if (typeof renderInlineChecklist === 'function') renderInlineChecklist();
+  if (typeof renderInlineEmotionPicker === 'function') renderInlineEmotionPicker();
 }
 
 function updateDateDisplay() {
@@ -100,8 +102,8 @@ async function renderTfArea() {
       item.innerHTML = `<img src="${blobUrl || ''}" style="cursor:pointer">
         <button class="tf-image-remove" title="Remove image">✕</button>
         <div class="tf-img-link-bar">
-          <button class="tf-img-link-btn" title="Link to a trade" onclick="showTfTradePicker(this,${jsAttr(tf)},${i})">
-            ${linkedTrade ? `<span class="tf-img-linked-label">${linkBadge}</span>` : '🔗 Link trade'}
+          <button type="button" class="tf-img-link-btn" title="Link to a trade" onclick="showTfTradePicker(this,${jsAttr(tf)},${i})">
+            ${linkedTrade ? `<span class="tf-img-linked-label">${linkBadge}</span>` : `${typeof icon === 'function' ? icon('link', 12) : ''} Link trade`}
           </button>
         </div>`;
       item.querySelector('img').onclick = () => openTfLightbox(tf, i);

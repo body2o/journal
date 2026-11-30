@@ -112,16 +112,16 @@ async function renderExamplesPage() {
       </div>
     ` : '';
 
-    const notesHtml = t.notes ? `<div class="example-notes" dir="auto">"${esc(t.notes)}"</div>` : '';
-    const tagsHtml = (t.tags && t.tags.length) ? `<div class="example-tags">${t.tags.map(tag => `<span class="tag-chip tag-color-${getTagColorIndex(tag)}">🏷️ ${esc(tag)}</span>`).join('')}</div>` : '';
+    const notesHtml = t.notes ? `<div class="example-notes" dir="auto">${esc(t.notes)}</div>` : '';
+    const tagsHtml = (t.tags && t.tags.length) ? `<div class="example-tags">${t.tags.map(tag => `<span class="tag-chip tag-color-${getTagColorIndex(tag)}">${esc(tag)}</span>`).join('')}</div>` : '';
+    const metaParts = [t.session ? esc(t.session) : '', dateStr].filter(Boolean).join(' · ');
 
     return `<div class="example-card">
       <div class="example-card-header">
         <span class="example-symbol">${esc(t.symbol)}</span>
-        <span class="example-dir-badge ${dirClass}">${t.direction === 'Long' ? '📈 Long' : '📉 Short'}</span>
+        <span class="badge ${dirClass === 'long' ? 'badge-long' : 'badge-short'}">${esc(t.direction)}</span>
         <div class="example-meta">
-          ${t.session ? `<span class="example-session">${esc(t.session)}</span>` : ''}
-          <span class="example-date">${dateStr}</span>
+          <span class="example-date">${metaParts}</span>
         </div>
         <span class="example-result" style="color:${pctColor}">${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%</span>
       </div>

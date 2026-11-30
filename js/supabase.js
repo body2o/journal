@@ -48,9 +48,9 @@ function saveSupabaseConfig() {
   const key = (keyInput ? keyInput.value : '').trim();
 
   if (!url || !key) {
-    showToast('⚠️ Enter both URL and Anon Key');
+    showToast('Enter both URL and Anon Key');
     if (document.getElementById('sb-status'))
-      document.getElementById('sb-status').textContent = '⚠️ Please fill in both the Supabase URL and Anon Key.';
+      document.getElementById('sb-status').textContent = 'Please fill in both the Supabase URL and Anon Key.';
     return;
   }
 
@@ -62,14 +62,14 @@ function saveSupabaseConfig() {
 
   const ok = initSupabase();
   if (ok) {
-    showToast('✅ Supabase connected & saved');
+    showToast('Supabase connected & saved');
     if (typeof flushPendingDeletes === 'function') flushPendingDeletes();
     if (document.getElementById('sb-status'))
-      document.getElementById('sb-status').textContent = '✅ Saved. Your keys are stored on this device only and will be remembered next time.';
+      document.getElementById('sb-status').textContent = 'Saved. Your keys are stored on this device only and will be remembered next time.';
   } else {
-    showToast('❌ Could not connect');
+    showToast('Could not connect');
     if (document.getElementById('sb-status'))
-      document.getElementById('sb-status').textContent = '❌ Could not connect with these credentials.';
+      document.getElementById('sb-status').textContent = 'Could not connect with these credentials.';
   }
 }
 
@@ -85,23 +85,23 @@ function clearSupabaseConfig() {
   const keyInput = document.getElementById('sb-key');
   if (urlInput) urlInput.value = '';
   if (keyInput) keyInput.value = '';
-  showToast('🗑️ Supabase credentials removed');
+  showToast('Supabase credentials removed');
   if (document.getElementById('sb-status'))
     document.getElementById('sb-status').textContent = 'Credentials removed from this device.';
 }
 
 async function testSupabaseConnection() {
-  if (!supabaseClient) { showToast('⚠️ Configure Supabase first'); return; }
+  if (!supabaseClient) { showToast('Configure Supabase first'); return; }
   setSyncStatus('syncing', 'Testing...');
   try {
     const { error } = await supabaseClient.from('accounts').select('id').limit(1);
     if (error) throw error;
     setSyncStatus('connected', 'Connected');
-    document.getElementById('sb-status').textContent = '✅ Connection successful! Tables are accessible.';
-    showToast('✅ Connection works!');
+    document.getElementById('sb-status').textContent = 'Connection successful. Tables are accessible.';
+    showToast('Connection works');
   } catch(e) {
     setSyncStatus('error', 'Error');
-    document.getElementById('sb-status').textContent = `❌ Error: ${e.message}`;
-    showToast('❌ Connection failed');
+    document.getElementById('sb-status').textContent = `Error: ${e.message}`;
+    showToast('Connection failed');
   }
 }

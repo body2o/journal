@@ -145,7 +145,11 @@ function rotateTip() {
   const tip = TRADING_TIPS[Math.floor(Math.random() * TRADING_TIPS.length)];
   el.classList.add('fade');
   setTimeout(function() {
-    el.textContent = '💡 ' + tip;
+    if (typeof icon === 'function' && typeof esc === 'function') {
+      el.innerHTML = icon('sparkles', 12) + ' <span>' + esc(tip) + '</span>';
+    } else {
+      el.textContent = tip;
+    }
     el.classList.remove('fade');
   }, 400);
 }

@@ -29,6 +29,7 @@ function _parseLocal() {
     dailyLogs: p('tp_daily_logs', {}),
     calendarDayColors: p('tp_calendar_day_colors', {}),
     tags: p('tp_all_tags', []),
+    customEmotions: p('tp_custom_emotions', []),
     currentAccountId: c.data.tp_current_strategy_id || null,
     settings: c.settings
   };
@@ -43,8 +44,8 @@ function _countsOf(d) {
 function _setBusy(id, busy, label) {
   const b = document.getElementById(id);
   if (!b) return;
-  if (busy) { b.dataset.label = b.textContent; b.disabled = true; b.textContent = label || 'Working…'; }
-  else { b.disabled = false; if (b.dataset.label) b.textContent = b.dataset.label; }
+  if (busy) { b.dataset.html = b.innerHTML; b.disabled = true; b.textContent = label || 'Working…'; }
+  else { b.disabled = false; if (b.dataset.html) b.innerHTML = b.dataset.html; }
 }
 
 // ── export (local) ─────────────────────────────────────────
@@ -179,7 +180,8 @@ async function handleImportFile(input) {
       `<div><b>${c.journalDays}</b><span>journal days</span></div>` +
       `<div><b>${imgN}</b><span>images</span></div></div>` +
       `<div class="import-date">${obj.exportedAt ? 'Exported ' + esc(new Date(obj.exportedAt).toLocaleString()) : ''}${obj.fromCloud ? ' · cloud copy' : ''}</div>`;
-    document.getElementById('import-modal').classList.add('open');
+    const modalEl = document.getElementById('import-modal');
+    if (modalEl) { modalEl.dataset.source = 'file'; modalEl.classList.add('open'); }
   } catch (e) {
     console.error(e);
     showToast('❌ Could not read the file: ' + (e.message || e));
@@ -187,8 +189,11 @@ async function handleImportFile(input) {
 }
 
 function closeImportModal() {
-  document.getElementById('import-modal')?.classList.remove('open');
+  const modalEl = document.getElementById('import-modal');
+  if (modalEl) { modalEl.classList.remove('open'); delete modalEl.dataset.source; }
   _pendingImport = null;
+  if (typeof GoogleDriveSync !== 'undefined' && GoogleDriveSync.clearPendingPull) GoogleDriveSync.clearPendingPull();
+  if (typeof LocalFolderSync !== 'undefined' && LocalFolderSync.clearPendingLoad) LocalFolderSync.clearPendingLoad();
 }
 
 function _mergeData(cur, inc) {
@@ -209,10 +214,26 @@ function _mergeData(cur, inc) {
     Object.entries(days).forEach(([d, c]) => { if (!colors[acc][d]) colors[acc][d] = c; });
   });
   const tags = [...new Set([...(cur.tags || []), ...(inc.tags || [])])];
-  return { accounts, dailyLogs, calendarDayColors: colors, tags, addedTrades, addedLogs };
+  const emoMap = new Map();
+  [...(cur.customEmotions || []), ...(inc.customEmotions || [])].forEach(item => {
+    if (!item || !item.label) return;
+    const key = String(item.label).trim().toLowerCase();
+    if (key && !emoMap.has(key)) emoMap.set(key, { label: String(item.label).trim(), group: item.group === 'risk' ? 'risk' : 'constructive' });
+  });
+  const customEmotions = [...emoMap.values()];
+  return { accounts, dailyLogs, calendarDayColors: colors, tags, customEmotions, addedTrades, addedLogs };
 }
 
 async function confirmImport(mode) {
+  const modalEl = document.getElementById('import-modal');
+  if (modalEl && modalEl.dataset.source === 'gdrive' && typeof GoogleDriveSync !== 'undefined') {
+    await GoogleDriveSync.applyPendingPull(mode);
+    return;
+  }
+  if (modalEl && modalEl.dataset.source === 'localfolder' && typeof LocalFolderSync !== 'undefined') {
+    await LocalFolderSync.applyPendingLoad(mode);
+    return;
+  }
   const obj = _pendingImport;
   if (!obj) return;
   const btns = document.querySelectorAll('#import-modal button');
@@ -231,13 +252,13 @@ async function confirmImport(mode) {
 
     // 2) data — build every string first, write them, roll back if any write fails
     const cur = _parseLocal();
-    let accounts, dailyLogs, colors, tags, summary;
+    let accounts, dailyLogs, colors, tags, customEmotions, summary;
     if (mode === 'replace') {
-      accounts = obj.data.accounts; dailyLogs = obj.data.dailyLogs || {}; colors = obj.data.calendarDayColors || {}; tags = obj.data.tags || [];
+      accounts = obj.data.accounts; dailyLogs = obj.data.dailyLogs || {}; colors = obj.data.calendarDayColors || {}; tags = obj.data.tags || []; customEmotions = obj.data.customEmotions || [];
       summary = 'Backup restored';
     } else {
       const m = _mergeData(cur, obj.data);
-      accounts = m.accounts; dailyLogs = m.dailyLogs; colors = m.calendarDayColors; tags = m.tags;
+      accounts = m.accounts; dailyLogs = m.dailyLogs; colors = m.calendarDayColors; tags = m.tags; customEmotions = m.customEmotions || [];
       summary = `Merged: ${m.addedTrades} trades and ${m.addedLogs} journal days added`;
     }
     if (!accounts.length) accounts = [{ id: 'default', name: 'Primary Strategy', color: '#4f8cff', trades: [] }];
@@ -245,26 +266,26 @@ async function confirmImport(mode) {
       tp_accounts: JSON.stringify(accounts),
       tp_daily_logs: JSON.stringify(dailyLogs),
       tp_calendar_day_colors: JSON.stringify(colors),
-      tp_all_tags: JSON.stringify([...new Set(tags)])
+      tp_all_tags: JSON.stringify([...new Set(tags)]),
+      tp_custom_emotions: JSON.stringify(customEmotions)
     };
     if (mode === 'replace' && obj.data.currentAccountId && accounts.some(a => a.id === obj.data.currentAccountId)) next.tp_current_strategy_id = obj.data.currentAccountId;
     if (mode === 'replace') Object.entries(obj.settings || {}).forEach(([k, v]) => { if (Persist.SETTING_KEYS.includes(k) && typeof v === 'string') next[k] = v; });
 
     const old = {};
-    Object.keys(next).forEach(k => { old[k] = localStorage.getItem(k); });
-    let ok = true;
-    for (const [k, v] of Object.entries(next)) { if (!Persist.set(k, v)) { ok = false; break; } }
+    Object.keys(next).forEach(k => { old[k] = Persist.get(k); });
+    const ok = await Persist.setManyAsync(next);
     if (!ok) {
-      Object.entries(old).forEach(([k, v]) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} });
+      await Persist.setManyAsync(old);
       showToast('❌ Not enough browser storage to import this file — nothing was changed');
       btns.forEach(b => b.disabled = false);
       return;
     }
     if (mode === 'replace') {
       // Remove stale keys absent in the backup and prune unreferenced old images
-      [...Persist.DATA_KEYS, ...Persist.SETTING_KEYS].forEach(k => {
-        if (!Object.prototype.hasOwnProperty.call(next, k)) { try { localStorage.removeItem(k); } catch (e) {} }
-      });
+      for (const k of [...Persist.DATA_KEYS, ...Persist.SETTING_KEYS]) {
+        if (!Object.prototype.hasOwnProperty.call(next, k)) { try { await Persist.remove(k); } catch (e) {} }
+      }
       if (obj.includesImages !== false) {
         const keep = new Set(importedKeys);
         accounts.forEach(ac => (ac.trades || []).forEach(t => collectImageKeys(t.charts).forEach(k => keep.add(k))));
@@ -275,6 +296,7 @@ async function confirmImport(mode) {
         }
       }
     }
+    await Persist.flush();
     sessionStorage.setItem('tp_import_done', summary);
     location.reload();
   } catch (e) {
@@ -297,22 +319,46 @@ async function renderBackupCard() {
   const last = parseInt(localStorage.getItem(LAST_BACKUP_KEY) || '0', 10);
   const el = document.getElementById('backup-last');
   if (el) {
-    el.textContent = last ? 'Last backup: ' + new Date(last).toLocaleString() + ' (' + _ago(last) + ')' : 'No backup file downloaded yet.';
-    el.className = 'backup-last' + (!last || Date.now() - last > BACKUP_REMINDER_DAYS * 864e5 ? ' stale' : '');
+    if (last) {
+      el.textContent = 'Last export: ' + _ago(last);
+      el.title = 'Last downloaded ' + new Date(last).toLocaleString();
+      el.className = 'backup-last';
+      el.style.display = '';
+    } else {
+      el.style.display = 'none';
+    }
   }
-  const list = document.getElementById('snapshot-list');
-  const clearBtn = document.getElementById('btn-clear-copies');
-  if (list) {
+  const undoWrap = document.getElementById('backup-undo-wrap');
+  if (undoWrap) {
     try {
       const snaps = await Persist.listSnapshots();
-      if (clearBtn) clearBtn.style.display = snaps.length ? '' : 'none';
-      list.innerHTML = snaps.length ? snaps.map(s => {
-        const label = s.id === 'auto' ? 'Latest auto-save' : ('Before ' + String(s.reason || 'action').replace(/^before\s*/i, ''));
-        return `<div class="snap-row"><div><b>${esc(label)}</b><span>${esc(new Date(s.savedAt).toLocaleString())} · ${s.counts.trades} trades · ${s.counts.logs} days</span></div>` +
-          `<div class="snap-actions"><button class="btn btn-ghost btn-sm" onclick="restoreSafetyCopy(${jsAttr(s.id)})">Restore</button></div></div>`;
-      }).join('') : '<div class="snap-empty">No safety copies yet.</div>';
-    } catch (e) { list.innerHTML = '<div class="snap-empty">Safety copies unavailable.</div>'; }
+      const prev = snaps.find(s => s.id === 'prev');
+      if (prev) {
+        const label = 'Before ' + String(prev.reason || 'last action').replace(/^before\s*/i, '');
+        const plural = (n, s, p) => n + ' ' + (n === 1 ? s : (p || s + 's'));
+        const counts = `${plural(prev.counts.strategies || 1, 'strategy', 'strategies')} · ${plural(prev.counts.trades, 'trade')} · ${plural(prev.counts.logs, 'journal day')}`;
+        undoWrap.innerHTML =
+          `<div class="backup-undo-bar">` +
+            `<div class="backup-undo-info">` +
+              `<b>Quick Undo · ${esc(label)}</b>` +
+              `<span>${esc(_ago(prev.savedAt))} · ${counts}</span>` +
+            `</div>` +
+            `<div class="snap-actions">` +
+              `<button type="button" class="btn btn-ghost btn-sm" onclick="restoreSafetyCopy('prev')">Restore</button>` +
+              `<button type="button" class="btn btn-ghost btn-sm" onclick="deleteSafetyCopy('prev')" aria-label="Dismiss quick undo">Dismiss</button>` +
+            `</div>` +
+          `</div>`;
+        undoWrap.style.display = '';
+      } else {
+        undoWrap.innerHTML = '';
+        undoWrap.style.display = 'none';
+      }
+    } catch (e) {
+      undoWrap.innerHTML = '';
+      undoWrap.style.display = 'none';
+    }
   }
+  if (typeof StrategyExport !== 'undefined' && StrategyExport.populateSelector) StrategyExport.populateSelector();
   Persist.refreshMeter();
 }
 
@@ -323,9 +369,7 @@ async function restoreSafetyCopy(id) {
 }
 
 async function deleteSafetyCopy(id) {
-  const ok = await showConfirm({ icon: '🗑️', title: 'Delete safety copy?', message: 'Only this copy is removed. Your trades and journal stay untouched.', okLabel: 'Delete', okDanger: true });
-  if (!ok) return;
-  try { await ImgStore.backupDel(id); showToast('🗑️ Safety copy deleted'); } catch (e) { showToast('❌ ' + (e.message || e)); }
+  try { await ImgStore.backupDel(id); } catch (e) { showToast('❌ ' + (e.message || e)); }
   renderBackupCard();
 }
 
@@ -340,11 +384,16 @@ async function deleteAllSafetyCopies() {
 function backupReminder() {
   const c = Persist.summarize(Persist.collect());
   if (!c.trades && !c.logs) return;
+  // Skip nagging if user has connected/synced a Local Folder or Google Drive recently
+  const hasFolder = (typeof LocalFolderSync !== 'undefined' && LocalFolderSync.isConnected && LocalFolderSync.isConnected()) ||
+    parseInt(localStorage.getItem('tp_local_folder_last_save') || '0', 10) > 0;
+  const hasDrive = parseInt(localStorage.getItem('tp_gdrive_last_sync') || '0', 10) > 0;
+  if (hasFolder || hasDrive) return;
   const last = parseInt(localStorage.getItem(LAST_BACKUP_KEY) || '0', 10);
   if (last && Date.now() - last < BACKUP_REMINDER_DAYS * 864e5) return;
-  const item = Persist.showBanner(last ? 'It has been over a week since your last backup file.' : 'You have not downloaded a backup file yet.', 'info');
+  const item = Persist.showBanner(last ? 'It has been over a week since your last backup file.' : 'Connect a Local Folder or download a backup in Settings to keep a copy on your device.', 'info');
   const btn = document.createElement('button');
-  btn.type = 'button'; btn.className = 'alert-action'; btn.textContent = 'Open backup settings';
+  btn.type = 'button'; btn.className = 'alert-action'; btn.textContent = 'Open Settings';
   btn.onclick = () => { item.remove(); showPage('settings'); };
   item.insertBefore(btn, item.lastChild);
 }
@@ -354,10 +403,15 @@ function backupReminder() {
   if (done) { sessionStorage.removeItem('tp_import_done'); setTimeout(() => showToast('✅ ' + done), 400); }
   const rec = sessionStorage.getItem('tp_recovered');
   if (rec) { sessionStorage.removeItem('tp_recovered'); setTimeout(() => Persist.showBanner('Your saved data could not be read, so it was restored from the latest automatic safety copy.', 'warn'), 600); }
-  window.addEventListener('load', () => {
-    Persist.recoverIfNeeded();
-    Persist.requestPersistent();
+  (async function hydrateStorage() {
+    await Persist.init();
+    await Persist.recoverIfNeeded();
+    await Persist.requestPersistent();
+    if (typeof GoogleDriveSync !== 'undefined' && GoogleDriveSync.init) GoogleDriveSync.init();
+    if (typeof LocalFolderSync !== 'undefined' && LocalFolderSync.init) await LocalFolderSync.init();
+    if (typeof currentPage !== 'undefined' && currentPage === 'settings') renderBackupCard();
+    else Persist.refreshMeter();
     setTimeout(backupReminder, 4000);
     setTimeout(() => Persist.snapshot('auto'), 6000);
-  });
+  })();
 })();

@@ -5,11 +5,15 @@ function _isMobileViewport() { return window.innerWidth <= 900; }
 function _syncSidebarBtn() {
   const btn = document.getElementById('sidebarToggle');
   if (!btn) return;
-  if (_isMobileViewport()) {
-    btn.textContent = document.body.classList.contains('sidebar-mobile-open') ? '✕' : '☰';
+  const isOpen = _isMobileViewport()
+    ? document.body.classList.contains('sidebar-mobile-open')
+    : !document.body.classList.contains('sidebar-collapsed');
+  if (typeof icon === 'function') {
+    btn.innerHTML = isOpen ? icon('panelLeft', 15) : icon('menu', 15);
   } else {
-    btn.textContent = document.body.classList.contains('sidebar-collapsed') ? '☰' : '✕';
+    btn.textContent = isOpen ? '✕' : '☰';
   }
+  btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
 }
 
 function toggleSidebar() {

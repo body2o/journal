@@ -4,9 +4,15 @@
 function showToast(msg) { const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>{t.style.transition='opacity 0.3s ease, transform 0.3s ease';requestAnimationFrame(()=>{t.style.opacity='0';t.style.transform='translateY(10px)';});setTimeout(()=>t.remove(),320);},2700); }
 
 // Custom confirmation dialog — replaces native confirm()
-function showConfirm({ icon = '⚠️', title, message, okLabel = 'Confirm', okDanger = true } = {}) {
+function showConfirm({ icon: iconType = 'alert', title, message, okLabel = 'Confirm', okDanger = true } = {}) {
   return new Promise(resolve => {
-    document.getElementById('confirm-icon').textContent = icon;
+    const iconEl = document.getElementById('confirm-icon');
+    const iconName = (iconType === '🗑️' || iconType === 'trash') ? 'trash' : (iconType === '⚠️' || iconType === 'alert') ? 'alert' : 'alert';
+    if (iconEl) {
+      if (typeof icon === 'function') iconEl.innerHTML = icon(iconName, 20);
+      else iconEl.textContent = iconName;
+      iconEl.style.color = okDanger ? 'var(--red)' : 'var(--accent2)';
+    }
     document.getElementById('confirm-title').textContent = title || '';
     document.getElementById('confirm-msg').textContent = message || '';
     const okBtn = document.getElementById('confirm-ok-btn');
@@ -43,11 +49,13 @@ async function clearAllData() {
     await Persist.snapshot('before clear all');
     const url = SUPABASE_URL, key = SUPABASE_ANON_KEY;
     await ImgStore.clearImages();
+    await Persist.clearData();
     // drop the auto copy (otherwise start-up recovery would bring the data straight back); the 'prev' copy stays
     for (const k of (await ImgStore.backupKeys()).map(String)) { if (k !== 'prev') await ImgStore.backupDel(k); }
     localStorage.clear();
     // keep the cloud connection so the data can be pulled back
     if (url && key) { localStorage.setItem(SB_URL_KEY, url); localStorage.setItem(SB_ANON_KEY_KEY, key); }
+    await Persist.flush();
   } catch (e) { showToast('❌ ' + (e.message || e)); return; }
   location.reload();
 }
@@ -57,6 +65,7 @@ document.querySelectorAll('.overlay').forEach(o => {
     if (e.target !== o) return;
     if (o.id === 'trade-modal' && typeof closeModal === 'function') closeModal();
     else if (o.id === 'import-modal' && typeof closeImportModal === 'function') closeImportModal();
+    else if (o.id === 'checklist-rules-modal' && typeof closeRulesEditorModal === 'function') closeRulesEditorModal();
     else o.classList.remove('open');
   });
 });
